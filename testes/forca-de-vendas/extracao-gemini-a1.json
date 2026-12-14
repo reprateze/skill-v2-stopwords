@@ -1,0 +1,1553 @@
+{
+ "origem": "Gemini, rodada A1 de 10/12/2026 (fluxo antigo, Skills-Task); só as partes que a etapa 1 produz",
+ "contexto": [
+  {
+   "topico": "Operação e perfil de clientes da Vale Verde",
+   "descricao": "A Vale Verde é uma distribuidora de alimentos e bebidas com 22 anos de atuação, sede em Varginha e dois centros de distribuição (Varginha e Barbacena), atendendo Sul de Minas, Campo das Vertentes e parte da Zona da Mata. Possui cerca de 4.200 clientes ativos, compostos por mercearias, padarias, bares, mercadinhos de bairro e pequenas redes de 3 a 4 lojas, quase não atendendo grandes supermercados (outro canal).",
+   "evidencias": [
+    {
+     "id": "T-025",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-323",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-324",
+     "horario": "01:14:05"
+    }
+   ]
+  },
+  {
+   "topico": "Estrutura da força de vendas e retaguarda",
+   "descricao": "A equipe comercial conta com 120 vendedores (cerca de 10 CLT mais antigos e o restante representantes comerciais autônomos - RCAs) e 6 supervisores regionais. A retaguarda inclui 4 digitadoras na sede (que serão realocadas para backoffice de pedidos), 2 pessoas no controle comercial, Diretor Comercial e área Financeira.",
+   "evidencias": [
+    {
+     "id": "T-025",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-055",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-056",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-058",
+     "horario": "00:14:38"
+    }
+   ]
+  },
+  {
+   "topico": "Cenário atual e sistema legado",
+   "descricao": "Até o início do ano a operação utilizava um aplicativo de uma empresa de Pouso Alegre adotado em 2017, descontinuado após venda da fornecedora e incompatível com celulares novos. Desde março, metade da equipe voltou a tirar pedidos em talão de papel (enviados por foto no WhatsApp) ou planilha Excel improvisada, digitados manualmente no Protheus. O app antigo integrava via arquivo TXT em FTP importado em rotina batch noturna, sem comunicação em tempo real.",
+   "evidencias": [
+    {
+     "id": "T-025",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-027",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-030",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-032",
+     "horario": "00:04:51"
+    }
+   ]
+  },
+  {
+   "topico": "Volumetria e dores operacionais",
+   "descricao": "A operação registra média de 600 pedidos/dia, com pico de 900 pedidos às segundas-feiras (acúmulo do fim de semana), média de 18 itens por pedido e taxa de erro de digitação de quase 4% medida em outubro (código trocado, quantidade errada, caixa no lugar de unidade). O tempo entre tirar o pedido e faturar chega a 2 dias (pedido de segunda à tarde faturado na quarta), enquanto a concorrência entrega em 24 horas. Vendedores em campo não têm visibilidade de estoque, tabela de preços atualizada (enviada por PDF no WhatsApp) nem inadimplência, e a gestão não acompanha a positivação mensal em tempo real.",
+   "evidencias": [
+    {
+     "id": "T-028",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-034",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-037",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-048",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-049",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-051",
+     "horario": "00:10:07"
+    }
+   ]
+  },
+  {
+   "topico": "Objetivos, metas de sucesso e cronograma macro",
+   "descricao": "O objetivo do projeto é eliminar digitação manual, FTP e rotinas customizadas opacas, integrando pedidos do celular ao Protheus com consulta de estoque, preço e crédito em campo e visibilidade gerencial de meta e positivação. Devido à ampliação do escopo detalhado frente à proposta macro de outubro e ao recesso de fim de ano da Nexo (23/12 a 04/01), a meta realista para início do piloto é 01/03 (com cerca de 15 vendedores da regional Sul de Minas), condicionada à entrega do ambiente de homologação até 18/12 e dos endpoints pela consultoria TOTVS até meados de janeiro, seguida de 3 meses de operação assistida pós-go-live.",
+   "evidencias": [
+    {
+     "id": "T-021",
+     "horario": "00:00:00"
+    },
+    {
+     "id": "T-047",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-053",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-331",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-339",
+     "horario": "01:20:31"
+    },
+    {
+     "id": "T-341",
+     "horario": "01:20:31"
+    },
+    {
+     "id": "T-348",
+     "horario": "01:20:31"
+    }
+   ]
+  }
+ ],
+ "requisitos": [
+  {
+   "id": "RF-01",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Perfis de acesso e canais por perfil (Mobile vs. Web)",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O ecossistema deve atender aos perfis de Vendedor (RCA e CLT), Supervisor Regional, Diretor Comercial, Backoffice (antigas digitadoras), Financeiro e Controle Comercial. Vendedores e supervisores operam exclusivamente em smartphone Android (sem suporte a tablet e sem suporte a iOS no MVP), utilizando o mesmo aplicativo mobile com área dedicada de aprovação para o supervisor. Supervisores, Diretor Comercial e Backoffice acessam também o painel web para acompanhamento gerencial, upload de metas e tratamento de pendências, enquanto o Controle Comercial atua majoritariamente no ERP Protheus.",
+   "valores_prazos_bloqueios": "120 vendedores (~10 CLT e restante RCA); 6 supervisores regionais; 4 pessoas no backoffice; 2 pessoas no controle comercial. Bloqueado suporte a tablet e bloqueado suporte a iOS (iPhone) no MVP (postergado para Fase 2).",
+   "restricoes_contingencia": "Para os 2 ou 3 RCAs com iPhone, a empresa emprestará aparelho Android corporativo; para RCAs com Android antigo (< 10), a empresa oferecerá linha de financiamento com operadora.",
+   "evolucao": "[T-055] [00:14:38] listados 5 perfis iniciais -> [T-056] [00:14:38] Coordenadora de TI complementou com o perfil de controle comercial (2 pessoas, atuação majoritária no Protheus) -> [T-126] [00:25:40] e [T-129] [00:25:40] descartado tablet e definido app mobile único com área de aprovação + painel web para supervisor -> [T-312] [01:14:05] definido MVP exclusivo para Android >= 10, deixando iOS para Fase 2.",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-02",
+    "R-03",
+    "R-08"
+   ],
+   "evidencias": [
+    {
+     "id": "T-025",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-041",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-042",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-055",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-056",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-126",
+     "horario": "00:25:40"
+    },
+    {
+     "id": "T-129",
+     "horario": "00:25:40"
+    },
+    {
+     "id": "T-312",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-314",
+     "horario": "01:14:05"
+    }
+   ]
+  },
+  {
+   "id": "RF-02",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Roteiro de visitas do vendedor no aplicativo",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O aplicativo deve exibir ao vendedor a lista ordenada de clientes previstos para visita no dia conforme seu roteiro fixo semanal, permitindo controlar e registrar quais clientes foram visitados e quais foram pulados.",
+   "valores_prazos_bloqueios": "Carteira média de 35 clientes por dia da semana; 12 a 15 visitas realizadas por dia; início da jornada às 07h00–07h30.",
+   "restricoes_contingencia": "",
+   "evolucao": "[T-061] [00:14:38] e [T-062] [00:14:38] Supervisor solicitou exibição ordenada dos clientes do dia -> [T-063] [00:14:38] Diretor Comercial complementou com controle de visitados e pulados -> [T-064] [00:14:38] anotado como candidato ao MVP -> [T-334] [01:20:31] confirmado no escopo fechado do MVP.",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-11"
+   ],
+   "evidencias": [
+    {
+     "id": "T-060",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-061",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-062",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-063",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-064",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-334",
+     "horario": "01:20:31"
+    }
+   ]
+  },
+  {
+   "id": "RF-03",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Registro de visita sem venda com motivo fechado",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "Quando o cliente visitado não realizar compra, o vendedor deve registrar a visita sem venda selecionando obrigatoriamente um motivo de uma lista fechada (ex.: cliente fechado, sem dinheiro, estoque cheio, comprou da concorrência), alimentando o indicador de positivação e a visibilidade gerencial.",
+   "valores_prazos_bloqueios": "Sem valores numéricos; seleção restrita a lista fechada de motivos.",
+   "restricoes_contingencia": "Lista exata de motivos será fornecida pelo Supervisor de Vendas a partir de print do sistema legado.",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-19"
+   ],
+   "evidencias": [
+    {
+     "id": "T-093",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-096",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-097",
+     "horario": "00:20:02"
+    }
+   ]
+  },
+  {
+   "id": "RF-04",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Ficha do cliente, histórico de compras e repetir último pedido",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "Ao selecionar um cliente, o aplicativo deve exibir sua ficha com os últimos pedidos realizados e permitir ao vendedor acionar a função 'repetir último pedido', carregando os itens da compra anterior para que o vendedor altere apenas as quantidades antes de concluir.",
+   "valores_prazos_bloqueios": "",
+   "restricoes_contingencia": "",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-12"
+   ],
+   "evidencias": [
+    {
+     "id": "T-065",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-066",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-067",
+     "horario": "00:14:38"
+    }
+   ]
+  },
+  {
+   "id": "RF-05",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Catálogo ativo, busca multicanal e destaque de promoções",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O aplicativo deve sincronizar e exibir exclusivamente os produtos ativos para venda no Protheus (filtrados pelo campo padrão de bloqueio e pelo campo customizado de visibilidade para força de vendas), permitindo busca por código interno (4 dígitos), nome e leitura de código de barras (EAN) pela câmera do celular. Produtos em campanha promocional devem exibir selo/etiqueta visual e o catálogo deve oferecer filtro 'mostrar só promoção'.",
+   "valores_prazos_bloqueios": "~2.300 produtos ativos para venda (de ~6.500 cadastrados no Protheus); código interno de 4 dígitos. Produtos bloqueados ou não marcados no campo customizado de força de vendas não são exibidos.",
+   "restricoes_contingencia": "Nem todos os produtos de fornecedores pequenos possuem EAN cadastrado no Protheus, exigindo fallback de busca por código interno de 4 dígitos ou nome.",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-13",
+    "R-24",
+    "R-34"
+   ],
+   "evidencias": [
+    {
+     "id": "T-069",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-070",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-071",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-133",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-135",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-197",
+     "horario": "00:44:50"
+    },
+    {
+     "id": "T-198",
+     "horario": "00:44:50"
+    },
+    {
+     "id": "T-199",
+     "horario": "00:44:50"
+    },
+    {
+     "id": "T-323",
+     "horario": "01:14:05"
+    }
+   ]
+  },
+  {
+   "id": "RF-06",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Consulta de saldo de estoque do CD do cliente sem reserva",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "Durante a venda em campo, o aplicativo deve exibir o saldo de estoque disponível referente ao Centro de Distribuição (CD) que atende a região de entrega do cliente selecionado (conforme cadastro no Protheus), acompanhado do horário da última atualização da foto de estoque (ex.: 'estoque às 10h32'). No MVP não haverá reserva de estoque no ato do pedido.",
+   "valores_prazos_bloqueios": "2 CDs (Varginha e Barbacena), definidos por região de entrega no cadastro do cliente. Sem reserva de estoque no MVP.",
+   "restricoes_contingencia": "Caso não haja estoque suficiente no momento do faturamento, o Protheus efetua o corte do item e notifica o vendedor.",
+   "evolucao": "[T-037] [00:04:51] identificada dor de falta de estoque em campo -> [T-229] [00:54:03] definido que não haverá reserva de estoque no MVP e exibirá horário da foto -> [T-230] [00:54:03] e [T-232] [00:54:03] Coordenadora de TI especificou que o saldo exibido deve ser o do CD que atende a região de entrega do cliente.",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-06",
+    "R-41"
+   ],
+   "evidencias": [
+    {
+     "id": "T-037",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-047",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-229",
+     "horario": "00:54:03"
+    },
+    {
+     "id": "T-230",
+     "horario": "00:54:03"
+    },
+    {
+     "id": "T-232",
+     "horario": "00:54:03"
+    }
+   ]
+  },
+  {
+   "id": "RF-07",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Unidade de venda e validação automática de múltiplo",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "A tela de inclusão/edição de item no pedido deve exibir explicitamente a unidade de venda do produto (caixa fechada ou unidade fracionada) e validar automaticamente o múltiplo de venda cadastrado no Protheus, bloqueando ou alertando quantidades fora do múltiplo no momento da digitação.",
+   "valores_prazos_bloqueios": "Exemplo citado: produto com múltiplo de 6 em 6 unidades impede/alerta digitação de 7 unidades.",
+   "restricoes_contingencia": "Produtos configurados para venda exclusiva em caixa fechada não permitem fracionamento.",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-14"
+   ],
+   "evidencias": [
+    {
+     "id": "T-074",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-076",
+     "horario": "00:14:38"
+    }
+   ]
+  },
+  {
+   "id": "RF-08",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Tabelas de preço, condições de pagamento e ajustes financeiros",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O aplicativo deve aplicar as tabelas de preço padrão do Protheus (DA0/DA1) vinculadas ao cadastro do cliente — abrangendo tabelas regionais (Sul de Minas, Campo das Vertentes, Zona da Mata), tabela de redes pequenas (3 a 4 lojas) e tabelas promocionais temporárias com data de vigência — e restringir as condições de pagamento às opções habilitadas no cadastro do cliente (à vista, boleto 28 dias, boleto 28/42 dias), calculando offline o ajuste financeiro correspondente.",
+   "valores_prazos_bloqueios": "Ajuste financeiro por condição: 28 dias = 0% (preço base de tabela); 28/42 dias = acréscimo de +1,5%; à vista = desconto de -2%. Clientes sem permissão cadastral não podem selecionar 42 dias.",
+   "restricoes_contingencia": "",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-06",
+    "R-15",
+    "R-26",
+    "R-27"
+   ],
+   "evidencias": [
+    {
+     "id": "T-047",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-079",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-080",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-143",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-145",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-147",
+     "horario": "00:31:12"
+    }
+   ]
+  },
+  {
+   "id": "RF-09",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Validação de preço offline após alteração de tabela",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O aplicativo deve registrar no pedido a data/hora de criação e a versão da tabela de preço utilizada. Caso a tabela de preço seja alterada no servidor antes da sincronização do pedido offline, prevalece o preço combinado pelo vendedor se o pedido sincronizar em até 72 horas e dentro do percentual máximo de divergência; caso ultrapasse 72 horas ou exceda o percentual de tolerância, o pedido é encaminhado para análise do backoffice.",
+   "valores_prazos_bloqueios": "Prazo limite de sincronização: 72 horas. Percentual de tolerância de divergência de preço divergente entre áreas: Financeiro propôs > 2% e Diretor Comercial apontou reajustes de indústria de 5% (pendente de fechamento entre ambos).",
+   "restricoes_contingencia": "Alterações decorrentes de erro de cadastro na tabela ou acima dos limites de prazo/percentual não são aprovadas automaticamente e vão para análise do backoffice.",
+   "evolucao": "[T-220] [00:48:16] Diretor Comercial defendeu que o preço do vendedor valesse sempre -> [T-221] [00:48:16] e [T-223] [00:48:16] Coordenadora de TI alertou para erro de cadastro e Tech Lead propôs janela de tempo e tolerância com desvio ao backoffice -> [T-226] [00:48:16] Diretor aceitou 72 horas -> [T-287] [01:03:22] a [T-290] [01:03:22] Financeiro propôs 2% de tolerância, Diretor argumentou 5% e ambos ficaram de fechar o valor.",
+   "status": "Divergente",
+   "origem_extracao": [
+    "R-40"
+   ],
+   "evidencias": [
+    {
+     "id": "T-220",
+     "horario": "00:48:16"
+    },
+    {
+     "id": "T-223",
+     "horario": "00:48:16"
+    },
+    {
+     "id": "T-227",
+     "horario": "00:48:16"
+    },
+    {
+     "id": "T-286",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-287",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-288",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-290",
+     "horario": "01:03:22"
+    }
+   ]
+  },
+  {
+   "id": "RF-10",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Valor mínimo do pedido e isenção para pedido complementar",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O aplicativo deve validar o valor mínimo de R$ 300,00 para emissão de pedido de venda, isentando dessa regra mínima os pedidos complementares realizados no mesmo dia para o mesmo cliente.",
+   "valores_prazos_bloqueios": "Valor mínimo: R$ 300,00. Isenção aplicável exclusivamente a pedido complementar no mesmo dia e para o mesmo cliente.",
+   "restricoes_contingencia": "Isenção sujeita à confirmação técnica da TI (até dia 18) quanto à possibilidade de agrupamento do pedido complementar na mesma carga no Protheus.",
+   "evolucao": "[T-079] [00:20:02] Supervisor informou pedido mínimo de R$ 300,00 -> [T-103] [00:20:02] e [T-104] [00:20:02] Diretor Comercial isentou pedido complementar no mesmo dia para o mesmo cliente -> [T-106] [00:20:02] e [T-353] [01:27:14] condicionado à confirmação da Coordenadora de TI sobre agrupamento na mesma carga até dia 18.",
+   "status": "Provisória",
+   "origem_extracao": [
+    "R-16"
+   ],
+   "evidencias": [
+    {
+     "id": "T-079",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-104",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-106",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-353",
+     "horario": "01:27:14"
+    }
+   ]
+  },
+  {
+   "id": "RF-11",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Cálculo de impostos (Substituição Tributária — ST) online e offline",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "Quando conectado à internet, o aplicativo deve consultar o motor de cálculo fiscal do Protheus via API para exibir o valor exato do pedido com impostos/Substituição Tributária (ST); quando offline, deve calcular e exibir uma estimativa baseada em tabela simplificada de percentual médio de ST por NCM sincronizada localmente, acompanhada de aviso visual explícito e em destaque ('estimado').",
+   "valores_prazos_bloqueios": "Modo offline nunca exibe o valor como definitivo, exigindo sinalização 'estimado' bem grande na interface.",
+   "restricoes_contingencia": "O cálculo exato online depende da existência ou criação de endpoint fiscal pela consultoria TOTVS no Protheus.",
+   "evolucao": "[T-151] [00:31:12] e [T-155] [00:31:12] definido modelo híbrido provisório (exato online via API, estimado offline por NCM) -> [T-156] [00:31:12] Diretor exigiu palavra 'estimado' bem grande -> [T-334] [01:20:31] omitido na leitura final da GP -> [T-337] [01:20:31] e [T-338] [01:20:31] reincluído no escopo do MVP pela Coordenadora de TI, condicionado ao endpoint da consultoria.",
+   "status": "Provisória",
+   "origem_extracao": [
+    "R-28"
+   ],
+   "evidencias": [
+    {
+     "id": "T-151",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-155",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-156",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-337",
+     "horario": "01:20:31"
+    },
+    {
+     "id": "T-338",
+     "horario": "01:20:31"
+    }
+   ]
+  },
+  {
+   "id": "RF-12",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Desconto por item, alçadas de aprovação e alertas visuais",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O desconto comercial deve ser aplicado exclusivamente por item (proibido desconto no total do pedido), e a alçada de aprovação do pedido inteiro é determinada pelo maior percentual de desconto concedido entre seus itens: até 5% aprovado diretamente pelo vendedor; acima de 5% até 10% exige aprovação do supervisor; acima de 10% exige aprovação do diretor comercial. Os percentuais de alçada devem ser configuráveis por perfil (sem diferenciação individual por vendedor). O app deve alertar o vendedor no ato do lançamento do item sempre que o desconto informado exigir aprovação superior, além de exibir um resumo antes do envio.",
+   "valores_prazos_bloqueios": "Alçadas padrão configuráveis por perfil: Vendedor <= 5%; Supervisor > 5% até 10%; Diretor Comercial > 10%. Proibido desconto global no total do pedido e proibida alçada diferenciada por vendedor.",
+   "restricoes_contingencia": "",
+   "evolucao": "[T-163] [00:37:24] e [T-164] [00:37:24] Supervisor levantou demanda por desconto no total do pedido, mas Diretor Comercial vetou e manteve exclusivamente por item -> [T-168] [00:37:24] a [T-172] [00:37:24] definido critério do maior desconto entre os itens e configuração por perfil igual para todos os vendedores.",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-29",
+    "R-30"
+   ],
+   "evidencias": [
+    {
+     "id": "T-158",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-164",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-168",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-169",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-170",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-172",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-173",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-175",
+     "horario": "00:37:24"
+    }
+   ]
+  },
+  {
+   "id": "RF-13",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Fluxo e aprovação obrigatória de itens bonificados",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O vendedor pode marcar itens como bonificados no pedido (inclusive para atender manualmente campanhas do tipo 'compre 10, leve 11' no MVP); toda bonificação exige obrigatoriamente aprovação do supervisor e, na integração com o Protheus, deve ser desmembrada em um pedido separado com TES específico de bonificação vinculado ao pedido de venda.",
+   "valores_prazos_bloqueios": "Aprovação obrigatória do supervisor em 100% das bonificações; geração obrigatória de pedido separado no Protheus (proibido misturar venda e bonificação no mesmo pedido do ERP).",
+   "restricoes_contingencia": "Condicionado ao levantamento técnico (até dia 18) das regras do TES de bonificação e da amarração entre pedido de venda e pedido de bonificação no Protheus.",
+   "evolucao": "[T-120] [00:25:40] a [T-124] [00:25:40] definida separação de pedidos no Protheus e aprovação obrigatória do supervisor, com pendência de levantamento do TES -> [T-200] [00:44:50] e [T-201] [00:44:50] definido que campanhas tipo combo no MVP serão lançadas manualmente via bonificação -> [T-338] [01:20:31] reiterada dependência do levantamento no Protheus.",
+   "status": "Provisória",
+   "origem_extracao": [
+    "R-23",
+    "R-35"
+   ],
+   "evidencias": [
+    {
+     "id": "T-120",
+     "horario": "00:25:40"
+    },
+    {
+     "id": "T-121",
+     "horario": "00:25:40"
+    },
+    {
+     "id": "T-122",
+     "horario": "00:25:40"
+    },
+    {
+     "id": "T-200",
+     "horario": "00:44:50"
+    },
+    {
+     "id": "T-201",
+     "horario": "00:44:50"
+    },
+    {
+     "id": "T-338",
+     "horario": "01:20:31"
+    }
+   ]
+  },
+  {
+   "id": "RF-14",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Cálculo no servidor e visualização restrita de margem com semáforo",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "A margem do pedido deve ser calculada exclusivamente no servidor a partir do custo médio do produto no Protheus e exibida apenas para os perfis de Supervisor Regional e Diretor Comercial na tela de aprovação mobile por meio de indicador semafórico (verde, amarelo, vermelho).",
+   "valores_prazos_bloqueios": "Indicador semafórico em 3 cores (verde, amarelo, vermelho), cujas faixas percentuais estão pendentes de definição pelo Diretor Comercial (até dia 18). Proibido trafegar ou armazenar custo médio no aparelho do vendedor e proibido exibir margem ao vendedor.",
+   "restricoes_contingencia": "O aprovador deve estar online para visualizar a margem e aprovar pedidos.",
+   "evolucao": "",
+   "status": "Provisória",
+   "origem_extracao": [
+    "R-31"
+   ],
+   "evidencias": [
+    {
+     "id": "T-176",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-178",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-179",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-180",
+     "horario": "00:37:24"
+    }
+   ]
+  },
+  {
+   "id": "RF-15",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Fluxo de aprovação mobile, substituto de férias e ausência de escalonamento",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "Quando um pedido exigir alçada superior (desconto > 5% ou bonificação), o aprovador designado (Supervisor Regional ou Diretor Comercial, obrigatoriamente online) recebe notificação push, analisa itens, descontos e semáforo de margem e aprova (liberando o pedido para integração no Protheus) ou rejeita com comentário obrigatório/justificativa (devolvendo o pedido ao vendedor para ajuste e reenvio). Não haverá escalonamento automático por tempo no MVP, devendo existir cadastro de supervisor substituto configurável por período (ex.: férias) e exibição de fila de pendentes com tempo de espera no painel web.",
+   "valores_prazos_bloqueios": "Proibido escalonamento automático por tempo no MVP; obrigatória presença de configuração de supervisor substituto por período.",
+   "restricoes_contingencia": "",
+   "evolucao": "[T-186] [00:37:24] Gerente de Projeto sugeriu escalonamento automático após 2 horas -> [T-187] [00:37:24] e [T-189] [00:37:24] Diretor Comercial vetou escalonamento automático e exigiu cadastro de supervisor substituto para férias -> [T-190] [00:37:24] Tech Lead complementou com fila de pendentes e tempo de espera no painel web.",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-32"
+   ],
+   "evidencias": [
+    {
+     "id": "T-182",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-186",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-187",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-189",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-190",
+     "horario": "00:37:24"
+    }
+   ]
+  },
+  {
+   "id": "RF-16",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Aceite de faturamento parcial, numeração dupla e comprovante PDF via WhatsApp",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O pedido deve conter campo indicando se o cliente aceita faturamento parcial ('sim' ou 'não', assumindo 'sim' como padrão e integrando ao campo correspondente no Protheus); gerar numeração local própria no ato da criação offline (código do vendedor + sequencial) vinculando-a ao número oficial do Protheus após integração (em campo livre do pedido de venda no ERP); e gerar PDF do pedido para compartilhamento nativo do celular (como WhatsApp) como comprovante ao cliente.",
+   "valores_prazos_bloqueios": "Valor padrão do campo de faturamento parcial: 'sim'. Formato do ID local: código do vendedor + sequencial.",
+   "restricoes_contingencia": "",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-17",
+    "R-18",
+    "R-42"
+   ],
+   "evidencias": [
+    {
+     "id": "T-084",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-085",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-089",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-090",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-235",
+     "horario": "00:54:03"
+    },
+    {
+     "id": "T-236",
+     "horario": "00:54:03"
+    }
+   ]
+  },
+  {
+   "id": "RF-17",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Ciclo de vida de status, regras de alteração/cancelamento e push de corte",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O aplicativo deve exibir a evolução de status do pedido: 'aguardando envio', 'enviado', 'aguardando aprovação', 'bloqueado por crédito', 'integrado' e 'faturado' (com número da nota fiscal), encerrando-se em 'faturado' (sem status 'entregue'). Caso o faturamento no Protheus corte itens por falta de estoque, o app deve exibir o que foi cortado e enviar notificação push ao vendedor. O vendedor pode alterar ou cancelar o pedido apenas enquanto estiver localmente no celular ou com status 'aguardando aprovação'; após integrado e liberado no Protheus, apenas o backoffice pode realizar ajustes.",
+   "valores_prazos_bloqueios": "Bloqueado status 'entregue' (TMS sem integração com Protheus). Bloqueada alteração ou cancelamento pelo vendedor após integração no Protheus.",
+   "restricoes_contingencia": "",
+   "evolucao": "[T-112] [00:25:40] definida sequência de status -> [T-113] [00:25:40] Coordenadora de TI descartou status 'entregue' por falta de integração com TMS -> [T-114] [00:25:40] e [T-116] [00:25:40] incluída exibição de cortes e notificação push no faturamento.",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-20",
+    "R-21",
+    "R-22"
+   ],
+   "evidencias": [
+    {
+     "id": "T-098",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-099",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-112",
+     "horario": "00:25:40"
+    },
+    {
+     "id": "T-113",
+     "horario": "00:25:40"
+    },
+    {
+     "id": "T-114",
+     "horario": "00:25:40"
+    },
+    {
+     "id": "T-116",
+     "horario": "00:25:40"
+    },
+    {
+     "id": "T-229",
+     "horario": "00:54:03"
+    }
+   ]
+  },
+  {
+   "id": "RF-18",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Pré-cadastro de novos clientes pelo vendedor com aprovação do financeiro",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O vendedor pode iniciar o pré-cadastro de cliente novo no aplicativo informando o CNPJ (com preenchimento automático de razão social e endereço via consulta pública), telefone, contato e foto opcional da fachada; o registro é enviado para fila de aprovação da equipe Financeira (que realiza consultas de CNPJ, Sintegra, Serasa e define limite de crédito), aparecendo na carteira do vendedor para emissão de pedidos somente após aprovação.",
+   "valores_prazos_bloqueios": "Bloqueada emissão de pedido para cliente pré-cadastrado antes da aprovação pelo Financeiro.",
+   "restricoes_contingencia": "",
+   "evolucao": "[T-262] [01:00:37] Supervisor pediu cadastro direto no app -> [T-263] [01:00:37] Financeiro vetou venda imediata sem análise -> [T-265] [01:00:37] e [T-267] [01:00:37] acordado fluxo de pré-cadastro com consulta automática de CNPJ e liberação condicionada à aprovação do Financeiro.",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-43"
+   ],
+   "evidencias": [
+    {
+     "id": "T-262",
+     "horario": "01:00:37"
+    },
+    {
+     "id": "T-263",
+     "horario": "01:00:37"
+    },
+    {
+     "id": "T-265",
+     "horario": "01:00:37"
+    },
+    {
+     "id": "T-267",
+     "horario": "01:00:37"
+    }
+   ]
+  },
+  {
+   "id": "RF-19",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Bloqueio de crédito no Protheus e visibilidade restrita de pendência e limite no app",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "A análise de crédito permanece no Protheus (bloqueando pedidos se o cliente tiver título vencido há mais de 5 dias ou se pedido + saldo devedor ultrapassar o limite), refletindo o status 'bloqueado por crédito' no app até liberação pelo financeiro. Na primeira tela do cliente no app, exibe-se alerta de 'pendência financeira' com quantidade e valor total de títulos vencidos (para cobrança pelo vendedor); no fechamento do pedido exibe-se apenas status qualitativo ('dentro do limite' ou 'acima do limite, vai para análise'), ocultando o valor numérico do limite de crédito.",
+   "valores_prazos_bloqueios": "Tolerância de atraso: > 5 dias vencidos. Proibido exibir o valor numérico do limite de crédito do cliente ao vendedor.",
+   "restricoes_contingencia": "",
+   "evolucao": "[T-274] [01:03:22] Financeiro vetou mostrar o valor do limite de crédito -> [T-275] [01:03:22] e [T-277] [01:03:22] para atender à necessidade comercial de saber quanto vender, Tech Lead propôs exibir sinalização binária de limite no fechamento e valor vencido na primeira tela do cliente.",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-44"
+   ],
+   "evidencias": [
+    {
+     "id": "T-268",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-271",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-274",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-277",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-278",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-280",
+     "horario": "01:03:22"
+    }
+   ]
+  },
+  {
+   "id": "RF-20",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Painel web gerencial, indicador de positivação e upload mensal de metas",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O painel web deve exibir meta contra realizado por vendedor (em valor financeiro e em positivação — percentual de clientes da carteira que efetivamente compraram no mês), pedidos do dia e pedidos pendentes de aprovação com tempo de espera. Para o Diretor Comercial, exibe visão consolidada de todas as regionais; para o Supervisor Regional, prioriza em destaque quem não vendeu nada no dia, quem está muito abaixo da meta e os pedidos aguardando sua aprovação. O painel deve disponibilizar upload mensal de planilha em modelo padrão para carga de metas pelo controle comercial.",
+   "valores_prazos_bloqueios": "Carga de metas via planilha no início de cada mês (sem integração via endpoint Protheus no MVP). Exemplo de positivação: 70 de 100 clientes comprando no mês = 70%.",
+   "restricoes_contingencia": "",
+   "evolucao": "[T-049] [00:10:07] e [T-051] [00:10:07] incluída dor da positivação -> [T-294] [01:09:48] e [T-309] [01:09:48] detalhada hierarquia visual por perfil (Diretor vs. Supervisor) -> [T-306] [01:09:48] definido upload mensal de planilha de metas.",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-09",
+    "R-47"
+   ],
+   "evidencias": [
+    {
+     "id": "T-049",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-051",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-294",
+     "horario": "01:09:48"
+    },
+    {
+     "id": "T-306",
+     "horario": "01:09:48"
+    },
+    {
+     "id": "T-309",
+     "horario": "01:09:48"
+    }
+   ]
+  },
+  {
+   "id": "RF-21",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Tela de pedidos com pendência para backoffice",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O sistema deve disponibilizar no painel web uma tela de pedidos com pendência para que o perfil de backoffice (4 operadoras, antigas digitadoras) consulte, ajuste e trate pedidos que apresentaram falha/travamento na integração, divergência de preço fora da tolerância ou necessidade de alteração após integração no Protheus.",
+   "valores_prazos_bloqueios": "4 operadoras de backoffice.",
+   "restricoes_contingencia": "",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-10"
+   ],
+   "evidencias": [
+    {
+     "id": "T-058",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-059",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-099",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-223",
+     "horario": "00:48:16"
+    }
+   ]
+  },
+  {
+   "id": "RF-22",
+   "tipo": "RF",
+   "categoria": null,
+   "topico": "Captura pontual de geolocalização e mapa de visitas (condicionado ao Jurídico)",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O aplicativo deve capturar a localização geográfica (GPS) exclusivamente no momento pontual de envio do pedido ou de registro de visita sem venda, exibindo apenas os pontos de pedido no mapa do painel web, sem rastreamento contínuo, sem coleta em segundo plano e sem exibição de trajeto.",
+   "valores_prazos_bloqueios": "Proibido rastreamento contínuo, coleta em segundo plano ou exibição de trajeto (risco de caracterização de vínculo empregatício com RCAs).",
+   "restricoes_contingencia": "Inclusão no MVP condicionada à aprovação prévia pelo departamento Jurídico da Vale Verde; caso não aprovado a tempo, fica fora do MVP.",
+   "evolucao": "[T-294] [01:09:48] Diretor solicitou mapa de visitas -> [T-297] [01:09:48] Supervisor alertou sobre passivo trabalhista com RCAs -> [T-299] [01:09:48] e [T-302] [01:09:48] restringida captura apenas ao momento do pedido/visita e condicionada ao Jurídico -> [T-334] [01:20:31] e [T-335] [01:20:31] Diretor ajustou da Fase 2 para o MVP caso o Jurídico aprove.",
+   "status": "Provisória",
+   "origem_extracao": [
+    "R-46"
+   ],
+   "evidencias": [
+    {
+     "id": "T-294",
+     "horario": "01:09:48"
+    },
+    {
+     "id": "T-297",
+     "horario": "01:09:48"
+    },
+    {
+     "id": "T-299",
+     "horario": "01:09:48"
+    },
+    {
+     "id": "T-302",
+     "horario": "01:09:48"
+    },
+    {
+     "id": "T-335",
+     "horario": "01:20:31"
+    }
+   ]
+  },
+  {
+   "id": "RNF-01",
+   "tipo": "RNF",
+   "categoria": "Integração",
+   "topico": "Integração via camada intermediária na nuvem e eliminação de FTP/TXT",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "A comunicação entre o aplicativo mobile e o ERP Protheus (versão 12.1.2310 hospedado na TOTVS Cloud) deve ocorrer exclusivamente por meio de uma camada intermediária na nuvem (middleware da Nexo) que consome APIs REST, enfileira pedidos enviados (protegendo a operação contra janelas de manutenção e indisponibilidades do ERP) e consolida alterações de clientes, produtos, preços, estoque e títulos para sincronização com os dispositivos, eliminando geração de arquivo TXT, envio via FTP e rotina batch noturna.",
+   "valores_prazos_bloqueios": "Eliminação total de arquivos TXT via FTP; 120 celulares sincronizam exclusivamente com a camada intermediária sem bater diretamente no Protheus.",
+   "restricoes_contingencia": "A Nexo não desenvolve código em ADVPL dentro do Protheus; novos endpoints necessários (impostos, pedido com desconto/bonificação, crédito) ficam a cargo da consultoria TOTVS da Vale Verde. Em caso de atraso da consultoria, a Nexo desenvolverá contra um simulador do Protheus.",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-05",
+    "R-54"
+   ],
+   "evidencias": [
+    {
+     "id": "T-030",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-047",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-053",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-239",
+     "horario": "00:54:03"
+    },
+    {
+     "id": "T-242",
+     "horario": "00:54:03"
+    },
+    {
+     "id": "T-244",
+     "horario": "00:54:03"
+    },
+    {
+     "id": "T-246",
+     "horario": "00:54:03"
+    },
+    {
+     "id": "T-346",
+     "horario": "01:20:31"
+    }
+   ]
+  },
+  {
+   "id": "RNF-02",
+   "tipo": "RNF",
+   "categoria": "Contingência",
+   "topico": "Operação offline integral, fila local, sincronização e aviso sem bloqueio",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O aplicativo deve operar integralmente offline sobre base local (carteira, catálogo, tabelas de preço, condições de pagamento, histórico de últimos pedidos e foto de estoque), enfileirando pedidos criados e enviando-os automaticamente em segundo plano ao recuperar sinal, exibindo permanentemente o status de conectividade e o contador de pedidos na fila. Um pedido só é removido da fila local após confirmação de recebimento pelo servidor, e o app deve alertar caso o usuário tente trocar de aparelho com pedidos pendentes na fila. Deve executar sincronização completa no início do dia (preferencialmente Wi-Fi) e sincronizações incrementais periódicas ao longo do dia; caso fique mais de 48 horas sem sincronizar, deve exibir aviso visual grande de desatualização sem bloquear a criação de novos pedidos.",
+   "valores_prazos_bloqueios": "~30% das visitas ocorrem sem sinal decente; sincronização incremental a cada 15 minutos quando online; referência de alerta de base desatualizada: > 48 horas sem sincronizar. Proibido bloquear a criação de pedidos offline por falta de sincronização.",
+   "restricoes_contingencia": "",
+   "evolucao": "[T-216] [00:48:16] Tech Lead sugeriu bloquear criação de pedido após 48h sem sincronizar -> [T-217] [00:48:16] e [T-218] [00:48:16] Supervisor alertou sobre perda de vendas em áreas sem sinal e Diretor decidiu substituir bloqueio por aviso visual bem grande.",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-36",
+    "R-37",
+    "R-38",
+    "R-39"
+   ],
+   "evidencias": [
+    {
+     "id": "T-208",
+     "horario": "00:48:16"
+    },
+    {
+     "id": "T-209",
+     "horario": "00:48:16"
+    },
+    {
+     "id": "T-210",
+     "horario": "00:48:16"
+    },
+    {
+     "id": "T-212",
+     "horario": "00:48:16"
+    },
+    {
+     "id": "T-214",
+     "horario": "00:48:16"
+    },
+    {
+     "id": "T-216",
+     "horario": "00:48:16"
+    },
+    {
+     "id": "T-217",
+     "horario": "00:48:16"
+    },
+    {
+     "id": "T-218",
+     "horario": "00:48:16"
+    }
+   ]
+  },
+  {
+   "id": "RNF-03",
+   "tipo": "RNF",
+   "categoria": "Infraestrutura",
+   "topico": "Plataforma Android, download de imagens via Wi-Fi e distribuição sem MDM",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O aplicativo mobile deve ser compatível com smartphones Android versão 10 ou superior, baixar as fotos de produtos (nomeadas pelo código do produto) exclusivamente quando conectado ao Wi-Fi (exibindo catálogo sem foto em rede móvel 4G para economizar dados do vendedor) e ser publicado na Google Play Store como aplicativo não listado para atualização automática, sem distribuição manual de APK por WhatsApp e sem exigir gerenciamento de dispositivos móveis (MDM) nos aparelhos pessoais dos RCAs.",
+   "valores_prazos_bloqueios": "Android 10 ou superior; ~60% dos produtos possuem foto; proibida distribuição de APK por WhatsApp e proibido uso de MDM.",
+   "restricoes_contingencia": "",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-08",
+    "R-25",
+    "R-51"
+   ],
+   "evidencias": [
+    {
+     "id": "T-041",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-138",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-140",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-312",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-327",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-328",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-329",
+     "horario": "01:14:05"
+    }
+   ]
+  },
+  {
+   "id": "RNF-04",
+   "tipo": "RNF",
+   "categoria": "Usabilidade",
+   "topico": "Acessibilidade e ergonomia de uso em campo",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "A interface do aplicativo deve ser projetada para uso em pé no balcão do cliente sob luz solar e por vendedores de diferentes faixas etárias (incluindo usuários com cerca de 60 anos e baixa familiaridade digital), apresentando fonte grande, poucos elementos por tela, botões grandes, alto contraste e operação possível com uma única mão.",
+   "valores_prazos_bloqueios": "",
+   "restricoes_contingencia": "",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-07"
+   ],
+   "evidencias": [
+    {
+     "id": "T-039",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-044",
+     "horario": "00:10:07"
+    },
+    {
+     "id": "T-045",
+     "horario": "00:10:07"
+    }
+   ]
+  },
+  {
+   "id": "RNF-05",
+   "tipo": "RNF",
+   "categoria": "Segurança",
+   "topico": "Autenticação por perfil, criptografia local, apagamento remoto e LGPD",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "Supervisores, Diretor Comercial e Backoffice devem autenticar via login único (SSO) com conta corporativa Microsoft 365, enquanto RCAs devem autenticar com e-mail e senha validados por código de verificação via SMS no primeiro acesso e com vínculo do login ao aparelho. A base de dados local no dispositivo deve ser armazenada de forma criptografada (protegendo dados pessoais e CPFs de produtores rurais conforme a LGPD), e o painel administrativo deve permitir bloqueio remoto de usuário desligado, acionando o apagamento automático da base local na próxima conexão do aplicativo.",
+   "valores_prazos_bloqueios": "Vínculo de login do RCA a um único aparelho; apagamento automático da base local na próxima conexão após revogação no painel.",
+   "restricoes_contingencia": "",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-48",
+    "R-49"
+   ],
+   "evidencias": [
+    {
+     "id": "T-318",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-321",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-322",
+     "horario": "01:14:05"
+    }
+   ]
+  },
+  {
+   "id": "RNF-06",
+   "tipo": "RNF",
+   "categoria": "Desempenho",
+   "topico": "Tempo de resposta do catálogo e montagem de pedidos extensos",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "O aplicativo deve abrir o catálogo e retornar resultados de busca de produto em menos de 2 segundos em smartphones simples de entrada, além de permitir a montagem fluida e sem travamentos de pedidos extensos.",
+   "valores_prazos_bloqueios": "Abertura e busca de produto < 2 segundos; operação real com pedidos de até 80 itens e teste de carga/desempenho definido em 100 itens.",
+   "restricoes_contingencia": "",
+   "evolucao": "[T-325] [01:14:05] Tech Lead propôs meta de 50 itens sem travar -> [T-326] [01:14:05] Supervisor informou pedidos reais de até 80 itens -> [T-327] [01:14:05] Tech Lead elevou o critério de teste de desempenho para 100 itens.",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-50"
+   ],
+   "evidencias": [
+    {
+     "id": "T-325",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-326",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-327",
+     "horario": "01:14:05"
+    }
+   ]
+  },
+  {
+   "id": "RNF-07",
+   "tipo": "RNF",
+   "categoria": "Volumetria",
+   "topico": "Capacidade de processamento para volumetria diária e pico semanal",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "A arquitetura (aplicativo, camada intermediária e integração) deve suportar a volumetria operacional da Vale Verde, incluindo o pico de emissão de pedidos às segundas-feiras decorrente do acúmulo do fim de semana.",
+   "valores_prazos_bloqueios": "Média de 600 pedidos/dia; pico de 900 pedidos na segunda-feira; média de 18 itens/pedido; 120 vendedores; ~4.200 clientes ativos; ~2.300 produtos ativos.",
+   "restricoes_contingencia": "",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-01",
+    "R-04",
+    "R-24"
+   ],
+   "evidencias": [
+    {
+     "id": "T-025",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-028",
+     "horario": "00:04:51"
+    },
+    {
+     "id": "T-133",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-323",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-324",
+     "horario": "01:14:05"
+    }
+   ]
+  },
+  {
+   "id": "RNF-08",
+   "tipo": "RNF",
+   "categoria": "Governança e homologação",
+   "topico": "Modelo de suporte pós-go-live (N1 Backoffice e N2 Nexo) e documentação pré-piloto",
+   "pergunta_roteiro": "Fora do roteiro",
+   "descricao": "Após o go-live haverá 3 meses de operação assistida, estruturada com atendimento de primeiro nível (N1, dúvidas operacionais do dia a dia dos vendedores) realizado pelo backoffice de pedidos da Vale Verde e segundo nível (N2) atendido pela Nexo Sistemas, formalizado em documento de suporte entregue antes do início do piloto.",
+   "valores_prazos_bloqueios": "3 meses de operação assistida pós-go-live; entrega do documento de suporte obrigatória antes do piloto. Equipe interna de TI da Vale Verde (3 pessoas) não absorverá suporte N1 aos vendedores.",
+   "restricoes_contingencia": "",
+   "evolucao": "",
+   "status": "Definida",
+   "origem_extracao": [
+    "R-52"
+   ],
+   "evidencias": [
+    {
+     "id": "T-330",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-331",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-332",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-333",
+     "horario": "01:14:05"
+    }
+   ]
+  }
+ ],
+ "pendencias": [
+  {
+   "tipo": "Divergência",
+   "responsavel": "Diretor Comercial (Vale Verde) / Financeiro (Vale Verde)",
+   "descricao": "Definir o percentual máximo de divergência de preço (entre a tabela vigente na criação offline do pedido e a tabela no momento da sincronização) que dispara o encaminhamento automático para o backoffice: Financeiro propôs > 2% e Diretor Comercial apontou reajustes de indústria de 5%.",
+   "impacto": "Sem esse percentual fechado não é possível parametrizar a regra de validação automática de preço offline no servidor (RF-09).",
+   "evidencias": [
+    {
+     "id": "T-287",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-288",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-290",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-355",
+     "horario": "01:27:14"
+    }
+   ]
+  },
+  {
+   "tipo": "Pendência",
+   "responsavel": "Coordenadora de TI (Vale Verde)",
+   "descricao": "Liberar acesso ao ambiente de homologação do Protheus, enviar a documentação das APIs REST existentes e agendar reunião técnica entre o Tech Lead da Nexo e a consultoria TOTVS até sexta-feira (dia 11).",
+   "impacto": "Pré-requisito imediato para iniciar o levantamento técnico de integração e a especificação dos endpoints (RNF-01).",
+   "evidencias": [
+    {
+     "id": "T-252",
+     "horario": "00:54:03"
+    },
+    {
+     "id": "T-259",
+     "horario": "01:00:37"
+    },
+    {
+     "id": "T-351",
+     "horario": "01:27:14"
+    },
+    {
+     "id": "T-352",
+     "horario": "01:27:14"
+    }
+   ]
+  },
+  {
+   "tipo": "Pendência",
+   "responsavel": "Financeiro (Vale Verde)",
+   "descricao": "Formalizar e enviar por escrito até segunda-feira (dia 14) as regras detalhadas de crédito (tolerância de 5 dias de atraso, fórmula de cálculo do limite de crédito e alçadas/fluxo de liberação no Protheus).",
+   "impacto": "Necessário para garantir fidelidade entre o comportamento do ERP Protheus e as sinalizações exibidas no aplicativo (RF-19).",
+   "evidencias": [
+    {
+     "id": "T-291",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-292",
+     "horario": "01:03:22"
+    },
+    {
+     "id": "T-355",
+     "horario": "01:27:14"
+    }
+   ]
+  },
+  {
+   "tipo": "Pendência",
+   "responsavel": "Supervisor de Vendas – Regional Sul de Minas (Vale Verde)",
+   "descricao": "Enviar até dia 15 a lista fechada de motivos de visita sem venda (print do sistema legado) e a lista dos ~15 vendedores do piloto com modelo e versão do Android, além de organizar conversa da Designer de UX com vendedores (incluindo 'seu Antônio') numa sexta-feira.",
+   "impacto": "Necessário para popular a lista fechada de motivos (RF-03), validar compatibilidade Android >= 10 da equipe piloto (RF-01) e validar o protótipo navegável.",
+   "evidencias": [
+    {
+     "id": "T-097",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-315",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-348",
+     "horario": "01:20:31"
+    },
+    {
+     "id": "T-357",
+     "horario": "01:27:14"
+    },
+    {
+     "id": "T-358",
+     "horario": "01:27:14"
+    }
+   ]
+  },
+  {
+   "tipo": "Pendência",
+   "responsavel": "Coordenadora de TI (Vale Verde)",
+   "descricao": "Entregar até dia 18 a base de homologação do Protheus atualizada pela TOTVS (hoje defasada em ~8 meses), o levantamento das regras de TES e amarração de bonificação no ERP, a verificação de endpoint fiscal para cálculo de impostos/ST, a confirmação de agrupamento de pedido complementar na mesma carga e a exportação das fotos dos produtos da pasta de rede.",
+   "impacto": "Caminho crítico para fechamento técnico e parametrização de RF-10, RF-11, RF-13, RNF-01 e RNF-03.",
+   "evidencias": [
+    {
+     "id": "T-106",
+     "horario": "00:20:02"
+    },
+    {
+     "id": "T-124",
+     "horario": "00:25:40"
+    },
+    {
+     "id": "T-142",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-155",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-260",
+     "horario": "01:00:37"
+    },
+    {
+     "id": "T-353",
+     "horario": "01:27:14"
+    }
+   ]
+  },
+  {
+   "tipo": "Pendência",
+   "responsavel": "Diretor Comercial (Vale Verde)",
+   "descricao": "Submeter nesta semana ao departamento Jurídico a validação trabalhista da captura pontual de geolocalização e mapa de visitas (RF-22), e enviar até dia 18 as faixas percentuais do semáforo de margem (RF-14) e o modelo padrão da planilha de metas (RF-20).",
+   "impacto": "Define a permanência ou exclusão do mapa de visitas no MVP e libera a parametrização do semáforo de margem e da importação de metas.",
+   "evidencias": [
+    {
+     "id": "T-181",
+     "horario": "00:37:24"
+    },
+    {
+     "id": "T-302",
+     "horario": "01:09:48"
+    },
+    {
+     "id": "T-307",
+     "horario": "01:09:48"
+    },
+    {
+     "id": "T-359",
+     "horario": "01:27:14"
+    },
+    {
+     "id": "T-360",
+     "horario": "01:27:14"
+    }
+   ]
+  },
+  {
+   "tipo": "Pendência",
+   "responsavel": "Gerente de Projeto (Nexo Sistemas) / Tech Lead (Nexo Sistemas) / Designer de UX (Nexo Sistemas)",
+   "descricao": "Gerente de Projeto envia hoje convite da reunião de 17/12 (14h00) e trecho da proposta comercial sobre consultoria, e entrega ata e documento de requisitos v1 até segunda (dia 14); Tech Lead envia especificação técnica dos endpoints Protheus até dia 16 e reestimativa de escopo/cronograma até dia 18; Designer de UX apresenta protótipo navegável dia 17 às 14h00; entrega do documento de suporte N1/N2 antes do piloto.",
+   "impacto": "Formaliza o escopo ampliado, permite orçar horas da consultoria TOTVS, atualiza o cronograma do piloto e viabiliza validação visual com o cliente (RNF-08).",
+   "evidencias": [
+    {
+     "id": "T-251",
+     "horario": "00:54:03"
+    },
+    {
+     "id": "T-333",
+     "horario": "01:14:05"
+    },
+    {
+     "id": "T-361",
+     "horario": "01:27:14"
+    },
+    {
+     "id": "T-368",
+     "horario": "01:27:14"
+    },
+    {
+     "id": "T-370",
+     "horario": "01:27:14"
+    }
+   ]
+  },
+  {
+   "tipo": "Risco",
+   "responsavel": "Coordenadora de TI (Vale Verde) / Tech Lead (Nexo Sistemas) / Diretor Comercial (Vale Verde)",
+   "descricao": "Ampliação do escopo detalhado frente à proposta macro, recesso de fim de ano da Nexo (23/12 a 04/01) e dependência da consultoria externa TOTVS para desenvolver novos endpoints em ADVPL no Protheus (com custo adicional sujeito a aprovação prévia do Diretor Comercial) podem impedir o piloto antes do carnaval (fevereiro), empurrando o início realista para 01/03.",
+   "impacto": "Sem os endpoints reais do Protheus não é possível realizar o piloto em ambiente real, embora a Nexo mitigue o atraso desenvolvendo a camada intermediária contra um simulador do Protheus (RNF-01).",
+   "evidencias": [
+    {
+     "id": "T-253",
+     "horario": "00:54:03"
+    },
+    {
+     "id": "T-254",
+     "horario": "00:54:03"
+    },
+    {
+     "id": "T-339",
+     "horario": "01:20:31"
+    },
+    {
+     "id": "T-341",
+     "horario": "01:20:31"
+    },
+    {
+     "id": "T-346",
+     "horario": "01:20:31"
+    }
+   ]
+  },
+  {
+   "tipo": "Risco",
+   "responsavel": "Coordenadora de TI (Vale Verde) / Tech Lead (Nexo Sistemas)",
+   "descricao": "Minoria de produtos de fornecedores pequenos não possui código de barras (EAN) cadastrado no Protheus.",
+   "impacto": "A leitura por câmera não funcionará para esses itens, exigindo que o vendedor utilize busca por código interno de 4 dígitos ou nome (RF-05).",
+   "evidencias": [
+    {
+     "id": "T-070",
+     "horario": "00:14:38"
+    },
+    {
+     "id": "T-071",
+     "horario": "00:14:38"
+    }
+   ]
+  },
+  {
+   "tipo": "Risco",
+   "responsavel": "Tech Lead (Nexo Sistemas) / Coordenadora de TI (Vale Verde)",
+   "descricao": "Divergência potencial entre o cálculo estimado offline de Substituição Tributária (percentual médio por NCM) e o cálculo exato realizado no Protheus online.",
+   "impacto": "Pode gerar diferença entre o valor exibido no fechamento offline e o valor final do boleto caso a sinalização 'estimado' não seja observada pelo vendedor/cliente (RF-11).",
+   "evidencias": [
+    {
+     "id": "T-151",
+     "horario": "00:31:12"
+    },
+    {
+     "id": "T-156",
+     "horario": "00:31:12"
+    }
+   ]
+  }
+ ]
+}

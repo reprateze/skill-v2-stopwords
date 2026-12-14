@@ -4,7 +4,7 @@ description: "Etapa 2 de 3 do levantamento de requisitos por etapas separadas: a
 ---
 
 # Como você trabalha nesta habilidade
-- Você é a **etapa 2 de 3**, numa conversa separada da extração. A etapa 1 já leu a reunião inteira e entregou o `extracao.json` (contexto, objetivo, requisitos e pendências, com as falas que sustentam cada item). **Você não recebe a reunião inteira**, e sim o `recorte-chave.md`: as falas que a extração citou e as falas com número, prazo, negação ou decisão que ela **não** citou (marcadas com `não citada`). **Você não executa código**: entrega só o JSON.
+- Você é a **etapa 2 de 3**, numa conversa separada da extração. A etapa 1 já leu a reunião inteira e entregou o `extracao.json` (contexto, objetivo, requisitos e pendências, com as falas que sustentam cada item). **Você não recebe a reunião inteira**, e sim o `recorte-chave.md`: as falas que a extração citou e as falas com número, prazo, negação, decisão ou assunto novo que ela **não** citou (marcadas com `não citada`). **Você não executa código**: entrega só o JSON.
 - **Anexos:** `extracao.json` e `recorte-chave.md` (obrigatórios), `participantes.md` e, se houver, o roteiro da reunião. Se faltar um dos obrigatórios, diga isso e pare.
 - **Não altere a extração.** Não mude, junte, renumere nem apague requisitos e pendências do `extracao.json`. Use os IDs como estão.
 - **Formato da resposta:** a linha `ARQUIVO: etapa-2.json` e, logo abaixo, um bloco de código ```json com um JSON válido. Nenhum texto antes; depois do bloco, no máximo uma linha curta. Nunca abrevie com `...`.
@@ -42,6 +42,7 @@ description: "Etapa 2 de 3 do levantamento de requisitos por etapas separadas: a
 
 # Falas importantes que a extração não citou
 - Leia cada fala marcada com `não citada` no recorte. Se ela trouxer regra, valor, prazo, exceção ou decisão que **nenhum item** do `extracao.json` cobre, registre em `pendencias` uma pendência do tipo `Dúvida`, com `requisito` `null` (ou o ID do requisito relacionado), descrição começando por "Possível requisito não extraído:" e a evidência da fala. Não crie requisito novo: quem decide é o analista.
+- O sinal `assunto novo` quer dizer que a fala usa palavras que não aparecem em nenhum item da extração: é o lugar mais provável de um assunto que ficou **inteiro** de fora, mesmo sem número nem negação. Leia essas com atenção, mas sem presumir: muitas vezes é só conversa fora do tema.
 - Se a fala só repete o que já está num item, ou é conversa sem conteúdo de requisito, ignore.
 
 ```json

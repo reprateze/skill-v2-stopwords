@@ -21,7 +21,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
-from requisitos.preparacao.stopwords import RE_PALAVRA, carregar, motivo_stopwords  # noqa: E402
+from requisitos.preparacao.stopwords import RE_PALAVRA, anterior_valida, carregar, motivo_stopwords  # noqa: E402
 
 REUNIOES = ["reuniao-ruptura", "forca-de-vendas"]
 
@@ -66,7 +66,8 @@ def main():
         for r, falas in base.items():
             mantidas = [b for b in falas if not b["ruido"]]
             nomes = frozenset(w for b in falas for w in RE_PALAVRA.findall((b["falante"] or "").lower()))
-            sai = [b for b in mantidas if motivo_stopwords(b["texto"], sw, nomes, m)]
+            sai = [b for i, b in enumerate(falas) if not b["ruido"]
+                   and motivo_stopwords(b["texto"], sw, nomes, m, anterior_valida(falas, i))]
             gab = itens_gabarito(RAIZ / "testes" / r / "GABARITO.md")
             total = sum(len(b["texto"]) for b in mantidas) or 1
             colunas.append(f"{len(sai)} de {len(mantidas)} falas, "

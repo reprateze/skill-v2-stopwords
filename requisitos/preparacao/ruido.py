@@ -56,9 +56,10 @@ def marcar_ruido(blocos, stopwords=None, min_conteudo=1):
     """stopwords: conjunto de stopwords.carregar() para ligar o filtro de stopwords (versão de teste);
     None deixa só as regras de ruído certo acima (igual ao skill-v2)."""
     nomes = frozenset(w for b in blocos for w in re.findall(r"[\wÀ-ÿ]+", (b["falante"] or "").lower()))
-    for b in blocos:
+    for i, b in enumerate(blocos):
         if "ruido" not in b:  # na anonimização vale a marcação feita no texto original (Etapa 0)
             b["ruido"] = motivo_ruido(b["texto"], nomes) or ""
             if not b["ruido"] and stopwords is not None:
-                b["ruido"] = motivo_stopwords(b["texto"], stopwords, nomes, min_conteudo) or ""
+                anterior = blocos[i - 1]["texto"] if i and not blocos[i - 1]["ruido"] else ""
+                b["ruido"] = motivo_stopwords(b["texto"], stopwords, nomes, min_conteudo, anterior) or ""
     return [b for b in blocos if b["ruido"]]

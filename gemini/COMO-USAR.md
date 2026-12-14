@@ -14,6 +14,8 @@ No Gemini: Habilidades, Criar, Enviar, e escolha cada pasta de `gemini/habilidad
 Se você tinha as seis habilidades da versão anterior (`requisitos-1-preparacao` até `requisitos-4-documento`) ou a
 `requisitos-extracao` do skill-v3, desative as que não for usar, para o Gemini não escolher uma delas por engano.
 Use o modelo mais forte disponível (Pro, com raciocínio). Mudou um `SKILL.md`? Envie a pasta de novo.
+Nesta versão (stopwords) só a `requisitos-2-consolidacao` mudou: ela explica a marca `assunto novo` do recorte. Ela também
+serve para o skill-v2 (lá a marca nunca aparece), então para comparar as duas versões basta subir a daqui.
 
 ## 2. Rodar uma reunião
 

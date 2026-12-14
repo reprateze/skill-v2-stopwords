@@ -17,7 +17,7 @@ Depois de cada etapa, este script:
 
 Comandos (a resposta pode ser arquivo ou "-" para ler da entrada padrão):
   python -m requisitos 0 TRANSCRICAO [--nome "Nome da reunião"]   script: numera as falas e tira só ruído certo
-                                   [--sem-stopwords] [--min-conteudo N]  (filtro de stopwords: ligado, mínimo 1)
+                                   [--sem-stopwords] [--min-conteudo N]  (stopwords e assunto novo: ligados, mínimo 1)
   python -m requisitos anonimizar                                  depois de preencher participantes.md e sigilosos.txt
   python -m requisitos 1 RESPOSTA...                              etapa 1 (extração)
   python -m requisitos 2 RESPOSTA...                              etapa 2 (consolidação) e documento
@@ -208,10 +208,16 @@ def anonimizar(f: Fluxo, a):
     f.enviar(1, [f.p / "transcricao.md", f.p / "participantes.md"] + f.roteiro())
 
 
+def extra_pontos(f: Fluxo):
+    """Etapa 0 com --sem-stopwords: o pontos_chave também não procura assunto novo (fica igual ao skill-v2)."""
+    dados = json.loads((f.saida / "falas.json").read_text(encoding="utf-8"))
+    return ["--sem-assunto-novo"] if dados.get("filtro_stopwords", "desligado") == "desligado" else []
+
+
 def preparar_etapa2(f: Fluxo):
     """Recorte-chave + extração aprovada: é o que a consolidação recebe (não a reunião inteira)."""
     cod, out = rodar([PONTOS, "--transcricao", "saida/transcricao.md", "--json", ETAPAS[1][3],
-                      "--recorte", "recorte-chave.md"], f.p)
+                      "--recorte", "recorte-chave.md"] + extra_pontos(f), f.p)
     print(f"Recorte: {out}")
     shutil.copy(f.p / ETAPAS[1][3], f.p / "extracao.json")
     f.enviar(2, [f.p / "extracao.json", f.p / "recorte-chave.md", f.p / "participantes.md"] + f.roteiro())
@@ -304,7 +310,7 @@ def documento(f: Fluxo, a):
         print(so_erros(out))
         sys.exit("O conjunto final tem erro (veja acima). Corrija a etapa indicada e rode a etapa de novo.")
     cod, out = rodar([PONTOS, "--transcricao", "saida/transcricao.md", "--json", "requisitos.json",
-                      "--saida", "falas-sem-citacao.md"], f.p)
+                      "--saida", "falas-sem-citacao.md"] + extra_pontos(f), f.p)
     print(f"Revisão: {out}")
     cod, out = rodar([DOCUMENTO, "requisitos.json", "--saida", "levantamento-requisitos.md",
                       "--validacao", "validacao.md", "--revisao", "falas-sem-citacao.md",
@@ -345,7 +351,7 @@ def main():
     ap.add_argument("--pasta", default="execucao-gemini", help="pasta de trabalho (padrão: ./execucao-gemini)")
     ap.add_argument("--nome", help="nome da reunião (etapa 0)")
     ap.add_argument("--sem-stopwords", action="store_true",
-                    help="etapa 0 sem o filtro de stopwords (igual ao skill-v2, para comparar)")
+                    help="sem o filtro de stopwords e sem o assunto novo (igual ao skill-v2, para comparar)")
     ap.add_argument("--min-conteudo", type=int, default=1,
                     help="etapa 0: palavras de conteúdo que a fala precisa ter para ficar (padrão: 1)")
     a = ap.parse_args()

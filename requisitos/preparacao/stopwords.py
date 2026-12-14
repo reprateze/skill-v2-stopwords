@@ -10,7 +10,10 @@ enviada à IA. Sai a fala INTEIRA, nunca um pedaço: assim a citação literal e
 Proteções (a fala fica mesmo sem palavra de conteúdo):
   - número, negação ou <MARCADOR> (as mesmas do ruido.py);
   - pergunta ("E quem vê o quê?"): a resposta seguinte depende dela;
-  - confirmação ou decisão ("Fechado.", "Combinado.", "Isso.", "Pode."): pode fechar o que a fala anterior propôs.
+  - confirmação ou decisão ("Fechado.", "Combinado.", "Isso.", "Pode."): pode fechar o que a fala anterior propôs;
+  - resposta a pergunta: "Tudo bem." logo depois de "Posso gravar?" é consentimento, não conversa vazia
+    (achado no teste de 14/12/2026: o Gemini citou essa fala no escopo). Pergunta que já saiu como ruído
+    ("tão me ouvindo?") não protege a resposta.
 
 Uso sozinho, para ver o que sairia de uma transcrição já preparada:
   python -m requisitos.preparacao.stopwords saida/falas.json [--stopwords outra-lista.txt]
@@ -24,12 +27,13 @@ from pathlib import Path
 from .leitura import RE_MARCADOR
 
 LISTA_PADRAO = Path(__file__).with_name("stopwords-pt.txt")
+LISTA_ASSUNTO = Path(__file__).with_name("stopwords-assunto-pt.txt")  # só para ordenar assunto novo, nunca corta
 RE_PALAVRA = re.compile(r"[\wÀ-ÿ]+")
 # Igual à do ruido.py, mais "ninguém" (não dá para importar de lá: o ruido.py importa este módulo).
 NEGACAO = re.compile(r"\b(não|nao|nunca|nenhum|nenhuma|jamais|nada|nem|ninguém)\b", re.I)
 CONFIRMACAO = {"sim", "isso", "ok", "okay", "fechado", "fechada", "combinado", "combinada", "certo", "certa", "exato",
                "exata", "exatamente", "pode", "concordo", "correto", "decidido", "decidida", "confirmado",
-               "confirmo", "positivo", "aprovado", "aprovo", "sempre"}
+               "confirmo", "positivo", "aprovado", "aprovo", "sempre", "fechou"}
 PREFIXO = "só stopwords"  # todo motivo deste filtro começa assim (o limpeza.md e a contagem usam)
 
 
@@ -44,8 +48,8 @@ def conteudo(texto: str, stopwords, nomes=frozenset()):
     return [w for w in RE_PALAVRA.findall(texto.lower()) if w not in stopwords and w not in nomes]
 
 
-def protegida(texto: str):
-    """Motivo para a fala nunca sair pelo filtro de stopwords, ou None."""
+def protegida(texto: str, anterior: str = ""):
+    """Motivo para a fala nunca sair pelo filtro de stopwords, ou None. anterior: a fala de antes, se ela ficou."""
     if re.search(r"\d", texto):
         return "número"
     if NEGACAO.search(texto):
@@ -56,19 +60,26 @@ def protegida(texto: str):
         return "pergunta"
     if any(w in CONFIRMACAO for w in RE_PALAVRA.findall(texto.lower())):
         return "confirmação ou decisão"
+    if "?" in anterior:
+        return "resposta a pergunta"
     return None
 
 
-def motivo_stopwords(texto: str, stopwords, nomes=frozenset(), min_conteudo=1):
+def motivo_stopwords(texto: str, stopwords, nomes=frozenset(), min_conteudo=1, anterior: str = ""):
     """Devolve o motivo se a fala tiver menos de min_conteudo palavras de conteúdo (e não estiver protegida);
     senão None (fica). Padrão 1: só sai a fala sem nenhuma palavra de conteúdo."""
-    if not RE_PALAVRA.search(texto) or protegida(texto):
+    if not RE_PALAVRA.search(texto) or protegida(texto, anterior):
         return None
     n = len(conteudo(texto, stopwords, nomes))
     if n >= min_conteudo:
         return None
     return f"{PREFIXO} (nenhuma palavra de conteúdo)" if n == 0 else \
         f"{PREFIXO} ({n} palavra(s) de conteúdo, mínimo {min_conteudo})"
+
+
+def anterior_valida(falas, i):
+    """Texto da fala anterior, se ela não saiu como ruído (pergunta de logística não protege a resposta)."""
+    return falas[i - 1]["texto"] if i and not falas[i - 1].get("ruido") else ""
 
 
 def main():
@@ -81,7 +92,8 @@ def main():
     falas = json.loads(Path(a.falas).read_text(encoding="utf-8"))["falas"]
     sw = carregar(a.stopwords)
     nomes = frozenset(w for b in falas for w in RE_PALAVRA.findall((b["falante"] or "").lower()))
-    sairiam = [b for b in falas if not b.get("ruido") and motivo_stopwords(b["texto"], sw, nomes, a.min_conteudo)]
+    sairiam = [b for i, b in enumerate(falas) if not b.get("ruido") and motivo_stopwords(
+        b["texto"], sw, nomes, a.min_conteudo, anterior_valida(falas, i))]
     print(f"{len(sairiam)} fala(s) sairiam pelo filtro de stopwords ({len(sw)} stopwords na lista):")
     for b in sairiam:
         print(f"  {b['id']} | {b['texto']}")

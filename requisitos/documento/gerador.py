@@ -222,6 +222,11 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
         if m:
             o.append(f"- {m.group(1)} fala(s) com número, prazo, negação ou decisão não foram citadas por nenhum item: "
                      "confira a lista em `falas-sem-citacao.md`.")
+        m = re.search(r"(\d+) fala\(s\) com palavras que não aparecem", revisao)
+        if m and m.group(1) != "0":
+            o.append(f"- {m.group(1)} fala(s) com assunto novo (palavras que não aparecem em nenhum item, tirando as "
+                     "stopwords) não foram citadas: é onde costuma estar o assunto que ficou inteiro de fora; "
+                     "confira na mesma lista.")
 
     # Anexo E (só quando a revisão independente rodou): apontamentos, sem mudar os itens
     aps = d.get("apontamentos_revisao")

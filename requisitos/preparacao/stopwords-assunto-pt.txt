@@ -1,0 +1,28 @@
+# Stopwords de ASSUNTO: palavras que não indicam assunto novo (verbos e substantivos genéricos de conversa).
+# Uso: requisitos/conferencia/pontos_chave.py, junto com stopwords-pt.txt, só para ordenar as "falas com assunto novo".
+# Esta lista NUNCA tira fala da transcrição: "Entra." ou "Precisa." sozinhas podem ser decisão, por isso não estão na
+# stopwords-pt.txt (que corta). Aqui elas só deixam de contar como "palavra nova".
+# Montada em 14/12/2026 com as palavras "novas" mais comuns nas falas não citadas das reuniões de teste.
+
+# querer, precisar, poder, conseguir
+quero quer querem queremos queria queriam quis precisa precisam preciso precisamos precisava posso pode podem podia
+consegue conseguem consigo conseguir conseguimos
+# começar, entrar, sair, ficar, voltar, chegar
+começa começar começo começou entra entrar entro entrou entrando sai sair saiu fica ficar ficou fico ficam
+volta voltar volto voltou voltando chega chegar cheguei chegou
+# falar, perguntar, entender, pensar
+pergunta pergunto perguntar perguntei entende entender entendi entendo imagina imagino pensa penso pensei
+lembra lembro esqueci conheço conhece resumindo resumir explicar explico
+# fazer, pegar, colocar, trazer, mandar, usar, achar, levar, tratar, acontecer, mudar
+pega pegar coloca colocar coloco traz trazer trago manda mandar mando usa usar uso acha achar leva levar
+trata tratar acontece aconteceu muda mudar mudou montar monta resolve resolver resolvido
+vem vêm vir veio der dá olham olha olhar ouvindo ouvir ouve avisar avisando avisa prefiro prefere
+# genéricos
+coisa coisas negócio negócios jeito forma parte ponto pontos lado caso casos vez vezes momento tempo minuto minutinho
+mundo situação pessoa pessoas alguém ninguém nenhum nenhuma muita muito muitos muitas demais melhor pior principalmente
+normalmente rapidinho pronto pronta tranquilo problema problemas pergunta perguntas exemplo questão
+# números por extenso (o sinal "número" do pontos_chave já cuida deles)
+um uma dois duas três quatro cinco seis sete oito nove dez onze doze vinte trinta quarenta cinquenta cem cento mil
+meia metade dobro primeiro primeira segundo segunda terceiro terceira
+# sobras vistas na Ruptura
+isso sou daqui gravar gravada gravação gravando
