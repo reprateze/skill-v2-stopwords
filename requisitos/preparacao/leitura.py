@@ -9,6 +9,10 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+# RE_MARCADOR: preserva marcadores do Presidio (<PERSON>, <EMAIL> ...) ao remover tags de estilo; é o mesmo
+# padrão que o ruído e o filtro de stopwords usam
+from ..texto.palavras import RE_MARCADOR
+
 
 SEM_NOME = "Participante não identificado"
 
@@ -51,8 +55,6 @@ RE_CUE = re.compile(
 )
 RE_VOZ = re.compile(r"<v(?:\.[^\s>]+)?\s+((?:<[A-Z][A-Z0-9_]*>|[^<>])+)>(.*?)(?:</v>|$)", re.S)
 RE_TAG = re.compile(r"</?[a-zA-Z][^>]*>")
-# Preserva marcadores do Presidio (<PERSON>, <EMAIL> ...) ao remover tags de estilo
-RE_MARCADOR = re.compile(r"<([A-Z][A-Z0-9_]*)>")
 
 
 def remover_tags_preservando_marcadores(s: str) -> str:

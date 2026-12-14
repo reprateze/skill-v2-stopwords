@@ -1,7 +1,8 @@
 # Demonstração
 
-- `reuniao-exemplo.txt`: reunião fictícia no formato do Google Meet (Painel de Ruptura de Estoque, 37 minutos, 7
-  pessoas, duas dividindo o microfone da sala). Tem armadilhas plantadas: uma correção feita 20 minutos depois, uma decisão
+- A reunião do exemplo é `testes/reuniao-ruptura/reuniao-ruptura.txt`, a mesma do gabarito (gerada por
+  `gerar_reuniao.py`; não há cópia aqui, para as duas não se desencontrarem). Formato do Google Meet, Painel de Ruptura
+  de Estoque, 37 minutos, 7 pessoas, duas dividindo o microfone da sala. Tem armadilhas plantadas: uma correção feita 20 minutos depois, uma decisão
   sem consenso e uma fala cortada por queda de conexão. O gabarito está em `testes/reuniao-ruptura/GABARITO.md`.
 - `participantes.md` e `sigilosos.txt`: a privacidade já preenchida para essa reunião.
 - `gravadas/etapa-1.txt` e `etapa-2.txt`: plano B. É a resposta **real** do Gemini para essa reunião, gravada no fluxo

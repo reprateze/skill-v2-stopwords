@@ -5,7 +5,7 @@ saudação). Regra conservadora: fala com número, negação ou marcador nunca s
 
 import re
 
-from .leitura import RE_MARCADOR
+from ..texto.palavras import NEGACAO, RE_MARCADOR, nomes_participantes
 from .stopwords import motivo_stopwords
 
 
@@ -32,7 +32,6 @@ LOGISTICA = re.compile(
     r"\b(meu|seu|teu)\s+microfone\b|\bt[aá]\s+(no\s+mudo|mutad[oa])\b|"
     r"\bcaiu\s+(a\s+|minha\s+)?(conex\w+|internet|chamada)\b|\bminha\s+internet\b|\b(eu\s+travei|travou\s+aqui)\b|"
     r"\b(entrou|saiu|voltou)\s+(na|da)\s+(reuni\w+|chamada)\b", re.I)
-NEGACAO = re.compile(r"\b(não|nao|nunca|nenhum|nenhuma|jamais|nada|nem)\b", re.I)
 
 
 def motivo_ruido(texto: str, nomes=frozenset()):
@@ -55,7 +54,7 @@ def motivo_ruido(texto: str, nomes=frozenset()):
 def marcar_ruido(blocos, stopwords=None, min_conteudo=1):
     """stopwords: conjunto de stopwords.carregar() para ligar o filtro de stopwords (versão de teste);
     None deixa só as regras de ruído certo acima (igual ao skill-v2)."""
-    nomes = frozenset(w for b in blocos for w in re.findall(r"[\wÀ-ÿ]+", (b["falante"] or "").lower()))
+    nomes = nomes_participantes(b["falante"] for b in blocos)
     for i, b in enumerate(blocos):
         if "ruido" not in b:  # na anonimização vale a marcação feita no texto original (Etapa 0)
             b["ruido"] = motivo_ruido(b["texto"], nomes) or ""

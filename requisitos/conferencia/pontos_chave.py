@@ -26,7 +26,7 @@ import json
 import re
 from pathlib import Path
 
-from requisitos.preparacao.stopwords import LISTA_ASSUNTO, RE_PALAVRA, carregar
+from requisitos.texto.palavras import LISTA_ASSUNTO, LISTA_CORTE, carregar, nomes_participantes, palavras_conteudo
 
 RE_BLOCO = re.compile(r"^\[(T-\d{3,4})\](?: \[([^\]]*)\])? ([^:\n]+): (.*)$", re.M)
 RE_ID = re.compile(r"\bT-\d{3,4}\b")
@@ -60,11 +60,6 @@ def radical(w):
     return w[:6]  # radical simples: "prateleira" e "prateleiras" contam como a mesma palavra
 
 
-def palavras_conteudo(texto, stopwords):
-    """Palavras que dizem algo: sem stopwords, com 3 letras ou mais, sem números soltos."""
-    return [w for w in RE_PALAVRA.findall(texto.lower()) if w not in stopwords and len(w) >= 3 and not w.isdigit()]
-
-
 def vocabulario(dados, stopwords):
     """Radicais de tudo o que a extração escreveu (sem IDs e horários)."""
     textos = []
@@ -80,23 +75,24 @@ def vocabulario(dados, stopwords):
         elif isinstance(o, str):
             textos.append(o)
     andar(dados)
-    return {radical(w) for w in palavras_conteudo(" ".join(textos), stopwords)}
+    return {radical(w) for w in palavras_conteudo(" ".join(textos), stopwords, minimo_letras=3, sem_numeros=True)}
 
 
 def assuntos_novos(transcricao: Path, dados: dict, stopwords=None):
     """Falas não citadas com mais palavras de conteúdo fora do vocabulário da extração, das mais novas para as menos.
     Devolve [(n_novas, id, hora, falante, fala, [palavras novas])]."""
-    stopwords = (carregar() | carregar(LISTA_ASSUNTO)) if stopwords is None else stopwords
+    stopwords = carregar(LISTA_CORTE, LISTA_ASSUNTO) if stopwords is None else stopwords
     citados = set(RE_ID.findall(json.dumps(dados, ensure_ascii=False)))
     conhecido = vocabulario(dados, stopwords)
     falas = list(RE_BLOCO.finditer(transcricao.read_text(encoding="utf-8")))
-    nomes = {w for m in falas for w in RE_PALAVRA.findall(m.group(3).lower())}  # todos os participantes
+    nomes = nomes_participantes(m.group(3) for m in falas)
     cand = []
     for m in falas:
         bid, hora, falante, fala = m.groups()
         if bid in citados or len(fala) < MIN_CARACTERES:
             continue
-        novas = [w for w in palavras_conteudo(fala, stopwords) if radical(w) not in conhecido and w not in nomes]
+        novas = [w for w in palavras_conteudo(fala, stopwords, nomes, minimo_letras=3, sem_numeros=True)
+                 if radical(w) not in conhecido]
         if novas:
             cand.append((len(novas), bid, hora or "", falante, fala, list(dict.fromkeys(novas))))
     total_nao_citadas = sum(1 for m in falas if m.group(1) not in citados and len(m.group(4)) >= MIN_CARACTERES)

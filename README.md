@@ -21,7 +21,7 @@ inteiro com as respostas gravadas).
 ### 1. Filtro antes da IA (preparação)
 
 Depois das regras de ruído do skill-v2, sai a fala **inteira** que, tirando as stopwords
-(`requisitos/preparacao/stopwords-pt.txt`) e os nomes dos participantes, não tem nenhuma palavra de conteúdo. Vai para
+(`requisitos/texto/stopwords-pt.txt`) e os nomes dos participantes, não tem nenhuma palavra de conteúdo. Vai para
 o `limpeza.md` com o motivo "só stopwords". **Nunca sai:** fala com número, negação, `<MARCADOR>`, pergunta,
 confirmação/decisão ("Fechado.", "Certo.", "Pode.") ou que **responde a uma pergunta** ("Tudo bem." depois de "Posso
 gravar?" é consentimento, e o Gemini citou essa fala; pergunta que já saiu como ruído, como "tão me ouvindo?", não
@@ -34,7 +34,7 @@ As stopwords não são apagadas de dentro das falas: a IA cita trecho literal e 
 Depois da etapa 1, o `pontos_chave.py` procura as falas não citadas com palavras de conteúdo que **não aparecem em
 nenhum lugar da extração**. É o jeito de achar o assunto que a extração esqueceu por inteiro, que nem sempre tem número
 ou negação ("no Sul a gente tem muito problema de produto vencido na prateleira"). Para ordenar, além da lista
-principal ele ignora as palavras de `stopwords-assunto-pt.txt` (verbos e substantivos genéricos de conversa, números
+principal ele ignora as palavras de `requisitos/texto/stopwords-assunto-pt.txt` (verbos e substantivos genéricos de conversa, números
 por extenso), que **nunca cortam fala**: só deixam de contar como "palavra nova".
 
 As mais novas (no mínimo 5, ou 10% das falas não citadas):
@@ -57,7 +57,9 @@ A lista também traz o papo fora do assunto (futebol, almoço, conexão caiu): o
 
 ### Medição (14/12/2026)
 
-Refazer: `python testes/medir_stopwords.py` e `python testes/medir_assunto_novo.py`. Extrações usadas: a resposta
+Refazer: `python testes/medir_stopwords.py` e `python testes/medir_assunto_novo.py`. Os casos que viraram regra
+("Tudo bem." depois de pergunta fica, "Tá ótimo." sai, "Fechado." fica, a lista que corta não tem palavra de
+confirmação) estão em `testes/test_stopwords.py`: rode `python -m unittest discover -s testes` antes de mexer nas listas. Extrações usadas: a resposta
 gravada da Ruptura e a da rodada A1 da Força de Vendas (`testes/forca-de-vendas/extracao-gemini-a1.json`).
 
 **Filtro** (falas a mais que saem; perdas = itens do gabarito que pedem para a fala ficar):
@@ -137,7 +139,8 @@ O código é um pacote Python, `requisitos/`, dividido pelo momento do fluxo em 
 
 | Pasta / módulo | O que faz |
 |---|---|
-| `preparacao/` | Antes da IA. `leitura`: lê o Meet (TXT ou DOCX), o Teams (VTT/DOCX) ou texto. `falas`: junta e numera as falas. `ruido`: decide o que é ruído certo. `stopwords`: filtro de stopwords e as duas listas (esta versão). `transcricao`: grava a transcrição numerada e o `limpeza.md`. `anonimizacao`: troca nomes e termos sigilosos antes de qualquer envio e, no fim, devolve os termos reais numa cópia do documento (`--restaurar`) |
+| `preparacao/` | Antes da IA. `leitura`: lê o Meet (TXT ou DOCX), o Teams (VTT/DOCX) ou texto. `falas`: junta e numera as falas. `ruido`: decide o que é ruído certo. `stopwords`: as regras do filtro de stopwords (esta versão). `transcricao`: grava a transcrição numerada e o `limpeza.md`. `anonimizacao`: troca nomes e termos sigilosos antes de qualquer envio e, no fim, devolve os termos reais numa cópia do documento (`--restaurar`) |
+| `texto/` | Usado pelas duas fases (esta versão): as listas `stopwords-pt.txt` (corta) e `stopwords-assunto-pt.txt` (só ordena), e `palavras`: o que é palavra, marcador, negação e palavra de conteúdo, para o filtro e o assunto novo enxergarem igual |
 | `conferencia/` | Depois da IA. `respostas`: lê a resposta do Gemini (em pedaços, cortada ou sem as cercas). `resolvedor`: troca cada trecho citado pelo ID e horário da fala. `validador/`: confere IDs, horários, citações, listas fechadas e a coerência do JSON. `pontos_chave`: falas importantes que nenhum item citou e, nesta versão, as de assunto novo |
 | `documento/` | Sem IA. `gerador`: monta o documento padrão a partir do JSON conferido. `word`: Markdown para Word (LibreOffice ou, no Windows, o próprio Word) |
 | `fluxo.py` | Chama os módulos na ordem certa depois de cada resposta e prepara os anexos do passo seguinte (`python -m requisitos`) |
@@ -147,12 +150,14 @@ O código é um pacote Python, `requisitos/`, dividido pelo momento do fluxo em 
 Regras da organização:
 - **Cada módulo faz uma coisa.** Os de `preparacao/`, `conferencia/` e `documento/` não sabem que o Gemini existe: recebem
   arquivos e devolvem arquivos. Quem conhece as etapas é o `fluxo.py`; quem conhece a tela e os downloads é o `ao_vivo.py`.
+- **Uma fase não importa outra.** `preparacao/`, `conferencia/` e `documento/` não importam umas das outras; o que duas
+  fases usam igual fica em `texto/`, que não importa nada do projeto.
 - **Cada módulo roda sozinho**, para testar ou usar fora do fluxo: `python -m requisitos.conferencia.validador --help`.
 - **Sem dependências externas**: só a biblioteca padrão do Python 3.8+, para rodar em qualquer computador da empresa.
 
 ## Como usar
 
-Precisa de Python 3.10 ou mais novo. Não há dependências externas. Antes da primeira vez, crie as três habilidades no
+Precisa de Python 3.8 ou mais novo (o código usa só o que existe no 3.8). Não há dependências externas. Antes da primeira vez, crie as três habilidades no
 Gemini (veja `gemini/COMO-USAR.md`).
 
 ### Modo ao vivo (recomendado)
@@ -209,7 +214,8 @@ nomes reais.
 ```
 demo.py                     atalho do modo ao vivo (python demo.py exemplo)
 requisitos/                 o código (pacote Python)
-  preparacao/               leitura, falas, ruido, transcricao, anonimizacao
+  texto/                    palavras e as duas listas de stopwords (usado pela preparação e pela conferência)
+  preparacao/               leitura, falas, ruido, stopwords, transcricao, anonimizacao
   conferencia/              respostas, resolvedor, validador/, pontos_chave
   documento/                gerador, word
   fluxo.py                  o fluxo passo a passo (python -m requisitos)
@@ -217,7 +223,7 @@ requisitos/                 o código (pacote Python)
   plataforma.py             Windows e Linux
 gemini/                     habilidades e guia de uso
 demo/                       reunião de exemplo, arquivos de privacidade e respostas gravadas
-testes/                     reuniões de teste com gabarito, medir_stopwords.py e medir_assunto_novo.py
+testes/                     reuniões de teste com gabarito, testes automáticos (test_stopwords.py) e as medições
 ```
 
 Transcrições e execuções (`execucao*/`, `execucoes/`, incluindo as pastas `privado/`) ficam fora do repositório, pelo

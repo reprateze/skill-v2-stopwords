@@ -40,6 +40,7 @@ FLUXO = [sys.executable, "-X", "utf8", "-m", "requisitos"]  # o fluxo (requisito
 EXECUCOES = RAIZ / "execucoes"
 ATUAL = EXECUCOES / ".atual"
 DEMO = RAIZ / "demo"
+REUNIAO_EXEMPLO = RAIZ / "testes/reuniao-ruptura/reuniao-ruptura.txt"  # a mesma do gabarito (gerar_reuniao.py)
 
 PEDIDOS = {
     1: "@requisitos-1-extracao Extraia os requisitos desta reunião: contexto, objetivo, requisitos e pendências.",
@@ -417,7 +418,7 @@ def main():
         elif args and args[0] == "nova":
             ao_vivo(nova(args[1:]))
         elif args and args[0] == "exemplo":
-            ao_vivo(nova([str(DEMO / "reuniao-exemplo.txt"), "--nome", "Painel de Ruptura de Estoque"], exemplo=True))
+            ao_vivo(nova([str(REUNIAO_EXEMPLO), "--nome", "Painel de Ruptura de Estoque"], exemplo=True))
         elif args and args[0] == "onde":
             instruir(pasta_atual())
         elif args and args[0] == "revisao":

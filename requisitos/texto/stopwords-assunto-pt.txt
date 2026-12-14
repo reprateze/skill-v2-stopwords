@@ -1,5 +1,6 @@
 # Stopwords de ASSUNTO: palavras que não indicam assunto novo (verbos e substantivos genéricos de conversa).
-# Uso: requisitos/conferencia/pontos_chave.py, junto com stopwords-pt.txt, só para ordenar as "falas com assunto novo".
+# Uso: requisitos/conferencia/pontos_chave.py, junto com stopwords-pt.txt (as duas em requisitos/texto/),
+# só para ordenar as "falas com assunto novo".
 # Esta lista NUNCA tira fala da transcrição: "Entra." ou "Precisa." sozinhas podem ser decisão, por isso não estão na
 # stopwords-pt.txt (que corta). Aqui elas só deixam de contar como "palavra nova".
 # Montada em 14/12/2026 com as palavras "novas" mais comuns nas falas não citadas das reuniões de teste.
@@ -26,3 +27,5 @@ um uma dois duas três quatro cinco seis sete oito nove dez onze doze vinte trin
 meia metade dobro primeiro primeira segundo segunda terceiro terceira
 # sobras vistas na Ruptura
 isso sou daqui gravar gravada gravação gravando
+# confirmações que saíram de stopwords-pt.txt (lá contradiziam a proteção do filtro); aqui só não contam como assunto
+certo certa exatamente

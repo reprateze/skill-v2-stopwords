@@ -1,8 +1,10 @@
 """
 requisitos.preparacao.transcricao — Etapa 0 (determinística, sem IA) do fluxo de requisitos.
 
-Converte a transcrição bruta da reunião (VTT do Teams, DOCX do Teams ou texto)
+Converte a transcrição bruta da reunião (Google Meet em TXT ou DOCX, Teams em VTT ou DOCX, ou texto)
 em falas numeradas com IDs fixos [T-XXX] e horário de início [HH:MM:SS].
+Tira só o ruído certo (ruido.py) e, nesta versão, a fala que só tem stopwords (stopwords.py); --sem-stopwords
+desliga o filtro e deixa igual ao skill-v2.
 Os IDs gerados aqui são a referência oficial de rastreabilidade: as skills
 seguintes NUNCA renumeram, apenas citam.
 
@@ -14,7 +16,8 @@ Saídas (na pasta --saida):
   participantes.md      -> tabela para o analista preencher o papel/área de cada pessoa
 
 Uso:
-  python -m requisitos.preparacao.transcricao reuniao.vtt --saida saida/
+  python -m requisitos.preparacao.transcricao reuniao.txt --saida saida/
+  python -m requisitos.preparacao.transcricao reuniao.vtt --saida saida/ --sem-stopwords
   python -m requisitos.preparacao.transcricao reuniao.docx --saida saida/ --max-fala-seg 120
 
 Sem dependências externas (somente biblioteca padrão do Python 3.8+).
@@ -28,7 +31,8 @@ from pathlib import Path
 from .falas import FALANTES_COMPARTILHADOS, cabecalho, eh_compartilhado, eh_marcador, juntar_em_blocos, linha_bloco
 from .leitura import SEM_NOME, ler_linhas, ler_vtt, para_segundos, paragrafos_docx
 from .ruido import marcar_ruido
-from .stopwords import PREFIXO as PREFIXO_STOPWORDS, carregar as carregar_stopwords
+from ..texto.palavras import carregar as carregar_stopwords
+from .stopwords import PREFIXO as PREFIXO_STOPWORDS
 
 
 def gravar(saida: Path, nome_reuniao, blocos, avisos, stopwords=None, min_conteudo=1, filtro=None):
@@ -104,7 +108,7 @@ def main():
                          "Nomes com 'Sala', 'Room' ou 'Reunião' já são tratados assim.")
     ap.add_argument("--sem-stopwords", action="store_true",
                     help="desliga o filtro de stopwords (fica igual ao skill-v2, para comparar)")
-    ap.add_argument("--stopwords", help="outra lista de stopwords (padrão: requisitos/preparacao/stopwords-pt.txt)")
+    ap.add_argument("--stopwords", help="outra lista de stopwords (padrão: requisitos/texto/stopwords-pt.txt)")
     ap.add_argument("--min-conteudo", type=int, default=1,
                     help="palavras de conteúdo que a fala precisa ter para ficar (padrão: 1; 2 ou mais já "
                          "perdeu regras nos gabaritos)")
@@ -147,7 +151,7 @@ def main():
         avisos.append(f"{sem_nome} fala(s) sem nome de falante na origem: marcadas como '{SEM_NOME}'.")
 
     blocos = juntar_em_blocos(eventos, a.max_fala_seg, avisos)
-    stopwords = None if a.sem_stopwords else carregar_stopwords(a.stopwords)
+    stopwords = None if a.sem_stopwords else carregar_stopwords(*filter(None, [a.stopwords]))
     mantidos, removidos = gravar(Path(a.saida), a.nome_reuniao or entrada.name, blocos, avisos, stopwords,
                                  a.min_conteudo)
     por_stopwords = sum(1 for b in blocos if b["ruido"].startswith(PREFIXO_STOPWORDS))

@@ -1,7 +1,8 @@
 # Stopwords do português falado em reunião: palavras que sozinhas não dizem nada sobre o sistema.
-# Uso: requisitos/preparacao/stopwords.py. Uma palavra (ou várias, separadas por espaço) por linha; "#" é comentário.
+# Uso: requisitos/preparacao/stopwords.py (filtro) e requisitos/conferencia/pontos_chave.py (assunto novo).
 # Uma fala só é removida se, tirando estas palavras e os nomes dos participantes, não sobrar NENHUMA palavra.
-# Não ponha aqui palavras de negação, de decisão ou números: o script já as protege, mas a lista fica mais clara assim.
+# Não ponha aqui palavras de negação, de confirmação/decisão (CONFIRMACAO, em stopwords.py) nem números:
+# testes/test_stopwords.py reprova a lista se alguma estiver aqui.
 # Quer testar outra lista? Copie este arquivo e rode a preparação com --stopwords outro-arquivo.txt.
 
 # artigos, preposições e contrações
@@ -22,7 +23,7 @@ este esta estes estas esse essa esses essas aquele aquela aqueles aquelas isto a
 deste desta desse dessa disso disto daquele daquela daquilo neste nesta nesse nessa nisso nisto naquele naquela
 que qual quais quem cujo cuja onde quando quanto quanta quantos quantas
 algum alguma alguns algumas outro outra outros outras tudo todo toda todos todas
-cada certo certa mesmo mesma mesmos mesmas tal tais
+cada mesmo mesma mesmos mesmas tal tais
 # conjunções
 e ou mas porém contudo todavia entretanto porque pois como caso embora então logo portanto
 também ainda já
@@ -43,7 +44,7 @@ olha olhe olhem veja vejam
 sabe sabem sei
 # advérbios vagos
 aqui aí ali lá cá agora hoje depois antes bem mal muito pouco mais menos tanto
-assim só somente apenas quase talvez lógico claro realmente exatamente justamente
+assim só somente apenas quase talvez lógico claro realmente justamente
 # muletas e marcas da fala
 né tipo enfim bom ah oh eh ei opa hum hm uhum aham ahn ãh éh
 cara gente pessoal galera turma
