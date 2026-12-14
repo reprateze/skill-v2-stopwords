@@ -124,6 +124,22 @@ RE_SISTEMA = re.compile(
     r"this editable transcript was computer generated)", re.I)
 
 
+CONECTORES_NOME = {"de", "da", "do", "das", "dos", "e", "del", "di", "du", "van", "von", "y"}
+
+
+def parece_nome(s: str) -> bool:
+    """O texto antes ou depois do horário parece nome de falante ("Ana Souza", "Sala de Reunião 3", "<PERSON>",
+    "+55 11 3456-7812", "Ana (Cliente)")? Fala que termina com horário ("A carga roda às 10:30") não parece: tem palavra
+    minúscula ou pontuação de frase. Sem isto, uma fala assim virava cabeçalho de falante: no Meet a reunião inteira
+    ficava sem falas e no DOCX do Teams a fala anterior sumia."""
+    s = s.strip()
+    if not s or len(s) > 60 or ":" in s or s[0].isdigit() or re.search(r"[,;!?]|\.\s|\.$", s):
+        return False
+    palavras = re.sub(r"\([^)]*\)", " ", s).split()  # o papel entre parênteses pode ter minúsculas
+    return 0 < len(palavras) <= 6 and all(
+        w[0].isupper() or w[0] in "<[+" or w[0].isdigit() or w.lower() in CONECTORES_NOME for w in palavras)
+
+
 def ler_linhas(linhas, avisos):
     """Lê texto simples / parágrafos de DOCX. Retorna eventos (ini, fim, falante, fala)."""
     # DOCX antigo do Stream: falas no estilo VTT dentro do documento
@@ -140,8 +156,18 @@ def ler_linhas(linhas, avisos):
             eventos.append((atual[0], None, atual[1], limpar_espacos(" ".join(atual[2]))))
         atual = None
 
-    tem_horario = any(RE_LINHA_T_NOME.match(x.strip()) or RE_LINHA_NOME_T.match(x.strip())
-                      or RE_CAB_NOME_T.match(x.strip()) for x in linhas)
+    def com_horario(x):
+        """A linha tem horário no formato de quem fala (e não uma fala que só menciona um horário)?"""
+        m = RE_LINHA_T_NOME.match(x)
+        if m and parece_nome(m.group(2)):
+            return True
+        m = RE_LINHA_NOME_T.match(x)
+        if m and parece_nome(m.group(1)):
+            return True
+        m = RE_CAB_NOME_T.match(x)
+        return bool(m and parece_nome(m.group(1)))
+
+    tem_horario = any(com_horario(x.strip()) for x in linhas)
     # Formato Google Meet: só marcas de horário soltas, falas sem horário
     marcas_meet = not tem_horario and any(RE_SO_HORARIO.match(x) for x in linhas)
     hora_marca = None  # última marca de horário vista (Meet)
@@ -164,22 +190,22 @@ def ler_linhas(linhas, avisos):
                 preambulo.append(l)
                 continue
         m = RE_LINHA_T_NOME.match(l)
-        if m and not re.match(rf"^{T}$", m.group(2)):
+        if m and parece_nome(m.group(2)):
             fechar()
             eventos.append((para_segundos(m.group(1)), None, m.group(2).strip(), m.group(3).strip()))
             continue
         m = RE_LINHA_NOME_T.match(l)
-        if m:
+        if m and parece_nome(m.group(1)):
             fechar()
             eventos.append((para_segundos(m.group(2)), None, m.group(1).strip(), m.group(3).strip()))
             continue
         m = RE_CAB_NOME_T.match(l)
-        if m and len(m.group(1)) <= 60 and ":" not in m.group(1) and not m.group(1)[0].isdigit():
+        if m and parece_nome(m.group(1)):
             fechar()
             atual = [para_segundos(m.group(2)), m.group(1).strip(), []]
             continue
         m = RE_CAB_T_NOME.match(l)
-        if m and len(m.group(2)) <= 60 and ":" not in m.group(2) and len(m.group(2).split()) <= 6:
+        if m and parece_nome(m.group(2)):
             fechar()
             atual = [para_segundos(m.group(1)), m.group(2).strip(), []]
             continue

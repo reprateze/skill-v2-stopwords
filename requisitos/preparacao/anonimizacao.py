@@ -35,7 +35,14 @@ from requisitos.preparacao import transcricao as pb
 RE_EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 RE_CNPJ = re.compile(r"\b\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}\b")
 RE_CPF = re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
-RE_FONE = re.compile(r"(?<![\w.])(?:\+?55\s?)?(?:\(?\d{2}\)?\s?)?9?\d{4}[-\s]\d{4}\b")
+# Telefone, do mais certo para o menos certo. "NNNN-NNNN" sozinho também é faixa de valor ou de anos ("1500-2000",
+# "2025-2026"), por isso só vira telefone com DDD, no formato de celular (9 + 8 dígitos) ou com palavra de contato
+# logo antes. Limite: fixo de 8 dígitos dito sem DDD e sem palavra de contato passa (o analista confere).
+RE_FONE_DDD = re.compile(r"(?<![\w.\-])(?:\+?55\s?)?\(?[1-9]\d\)?\s?9?\d{4}[-\s]\d{4}(?![\d\-])")
+RE_FONE_CELULAR = re.compile(r"(?<![\w.\-])9\d{4}[-\s]\d{4}(?![\d\-])")
+RE_FONE_8 = re.compile(r"(?<![\w.\-])\d{4}[-\s]\d{4}(?![\d\-])")
+RE_CONTEXTO_FONE = re.compile(r"\b(telefone|fone|tel|celular|cel|whats\w*|zap|ramal|liga\w*|contato)\b[^\d<]{0,25}$",
+                              re.I)
 RE_MARCADOR = re.compile(r"<[A-Z][A-Z0-9_]*>")
 
 CABECALHO_SIGILOSOS = """# Termos sigilosos: um por linha. Antes de qualquer envio ao Gemini, cada um vira um marcador.
@@ -107,11 +114,28 @@ def trocar(texto, regras, contagem):
         if n:
             contagem[nome] += n
     for rotulo, rx, sub in (("e-mail", RE_EMAIL, "<EMAIL>"), ("CNPJ", RE_CNPJ, "[REDACTED]"),
-                            ("CPF", RE_CPF, "[REDACTED]"), ("telefone", RE_FONE, "<PHONE_NUMBER>")):
+                            ("CPF", RE_CPF, "[REDACTED]"), ("telefone", RE_FONE_DDD, "<PHONE_NUMBER>"),
+                            ("telefone", RE_FONE_CELULAR, "<PHONE_NUMBER>")):
         texto, n = rx.subn(sub, texto)
         if n:
             contagem[rotulo] += n
+    texto, n = trocar_fone_8(texto)
+    if n:
+        contagem["telefone"] += n
     return texto
+
+
+def trocar_fone_8(texto):
+    """'NNNN-NNNN' sem DDD vira <PHONE_NUMBER> só com palavra de contato logo antes ("meu telefone é 3456-7890")."""
+    n = 0
+
+    def troca(m):
+        nonlocal n
+        if RE_CONTEXTO_FONE.search(texto[max(0, m.start() - 40):m.start()]):
+            n += 1
+            return "<PHONE_NUMBER>"
+        return m.group(0)
+    return RE_FONE_8.sub(troca, texto), n
 
 
 def montar_regras(papeis, termos):
