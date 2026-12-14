@@ -12,6 +12,13 @@ em nenhum lugar da extração. É o jeito de achar o que a extração esqueceu p
 negação (ex.: "no Sul a gente tem muito problema de produto vencido na prateleira"). Entram as mais novas
 (no mínimo 5, ou 10% das falas não citadas), no recorte e numa seção própria do falas-sem-citacao.md.
 
+Negação por stopwords (versão de teste com stopwords): além da lista fixa ("não pode", "não vai"...), conta como negação
+o "não" seguido, em até 3 palavras, de uma palavra de conteúdo (fora das duas listas de stopwords e dos nomes): "não
+estava na proposta", "não gosta de gastar plano". "Não sei se isso...", "Não, tá bom, pode seguir." continuam de fora:
+depois do "não" só vem stopword. Usa também a lista de assunto porque a que corta não tem "isso", "pode", "certo"
+(confirmação nunca corta fala), e depois de um "não" elas não dizem nada.
+Medido em 14/12/2026: falas do gabarito fora do recorte 23 -> 18 (Força de Vendas) e 4 -> 3 (Ruptura).
+
 Com --recorte, monta também o recorte-chave (usado no fluxo de etapas separadas): só as falas que a extração
 citou e as falas importantes que ela não citou, no mesmo formato da transcrição. A etapa de consolidação recebe
 o recorte no lugar da reunião inteira.
@@ -26,7 +33,8 @@ import json
 import re
 from pathlib import Path
 
-from requisitos.texto.palavras import LISTA_ASSUNTO, LISTA_CORTE, carregar, nomes_participantes, palavras_conteudo
+from requisitos.texto.palavras import LISTA_ASSUNTO, LISTA_CORTE, carregar, nomes_participantes, palavras, \
+    palavras_conteudo
 
 RE_BLOCO = re.compile(r"^\[(T-\d{3,4})\](?: \[([^\]]*)\])? ([^:\n]+): (.*)$", re.M)
 RE_ID = re.compile(r"\bT-\d{3,4}\b")
@@ -54,6 +62,8 @@ NOVO = "assunto novo"
 MIN_NOVAS = 5        # assuntos novos: pelo menos 5 falas...
 FRACAO_NOVAS = 10    # ...ou 10% das falas não citadas, o que for maior
 CHAVES_SEM_TEXTO = {"id", "horario", "evidencias"}
+NAO = {"não", "nao"}
+JANELA_NEGACAO = 3   # palavras olhadas depois do "não"
 
 
 def radical(w):
@@ -100,18 +110,33 @@ def assuntos_novos(transcricao: Path, dados: dict, stopwords=None):
     return cand[:max(MIN_NOVAS, total_nao_citadas * FRACAO_NOVAS // 100)]
 
 
-def sinais(fala):
-    return [nome for nome, rx in SINAIS.items() if rx.search(fala)]
+def negacao_conteudo(fala, stopwords, nomes=frozenset()):
+    """'não' seguido, em até JANELA_NEGACAO palavras, de uma palavra que não é stopword nem nome de participante.
+    stopwords: as duas listas (carregar(LISTA_CORTE, LISTA_ASSUNTO))."""
+    ws = palavras(fala)
+    return any(w in NAO and any(x not in stopwords and x not in nomes and x not in NAO
+                                for x in ws[i + 1:i + 1 + JANELA_NEGACAO])
+               for i, w in enumerate(ws))
 
 
-def nao_citadas(transcricao: Path, dados: dict):
+def sinais(fala, stopwords=None, nomes=frozenset()):
+    """Sinais da fala. Com stopwords (versão de teste), a negação também vale pela regra de negacao_conteudo."""
+    return [nome for nome, rx in SINAIS.items() if rx.search(fala)
+            or (nome == "negação" and stopwords is not None and negacao_conteudo(fala, stopwords, nomes))]
+
+
+def nao_citadas(transcricao: Path, dados: dict, com_stopwords=True):
+    """com_stopwords=False: só os sinais fixos, igual ao skill-v2."""
     citados = set(RE_ID.findall(json.dumps(dados, ensure_ascii=False)))
+    texto = transcricao.read_text(encoding="utf-8")
+    sw = carregar(LISTA_CORTE, LISTA_ASSUNTO) if com_stopwords else None
+    nomes = nomes_participantes(m.group(3) for m in RE_BLOCO.finditer(texto))
     pontos = []
-    for m in RE_BLOCO.finditer(transcricao.read_text(encoding="utf-8")):
+    for m in RE_BLOCO.finditer(texto):
         bid, hora, falante, fala = m.groups()
         if bid in citados or len(fala) < MIN_CARACTERES:
             continue
-        s = sinais(fala)
+        s = sinais(fala, sw, nomes)
         if s:
             pontos.append((sum(PESO[x] for x in s), bid, hora or "", falante, fala, s))
     pontos.sort(key=lambda p: (-p[0], int(p[1].split("-")[1])))
@@ -124,7 +149,7 @@ def recorte(transcricao: Path, dados: dict, saida: Path, com_novo=True):
     texto = transcricao.read_text(encoding="utf-8")
     falas = list(RE_BLOCO.finditer(texto))
     citados = set(RE_ID.findall(json.dumps(dados, ensure_ascii=False)))
-    sinal = {p[1]: p[5] for p in nao_citadas(transcricao, dados)}
+    sinal = {p[1]: p[5] for p in nao_citadas(transcricao, dados, com_novo)}
     for p in assuntos_novos(transcricao, dados) if com_novo else []:
         sinal.setdefault(p[1], []).append(NOVO)
     linhas, cont, chars = [], {"citada": 0, "não citada": 0}, 0
@@ -159,7 +184,8 @@ def main():
     ap.add_argument("--saida", default="falas-sem-citacao.md")
     ap.add_argument("--recorte", help="grava o recorte-chave neste arquivo (e não a revisão)")
     ap.add_argument("--sem-assunto-novo", action="store_true",
-                    help="não procura assunto novo (igual ao skill-v2; o fluxo usa quando a etapa 0 rodou --sem-stopwords)")
+                    help="sem stopwords aqui: não procura assunto novo e a negação volta à lista fixa (igual ao skill-v2; "
+                         "o fluxo usa quando a etapa 0 rodou --sem-stopwords)")
     a = ap.parse_args()
     dados = json.loads(Path(a.json).read_text(encoding="utf-8"))
     if a.recorte:
@@ -167,8 +193,8 @@ def main():
         print(f"OK: recorte-chave com {n} de {total} falas ({pct}% do texto): {cont['citada']} citada(s), "
               f"{cont['não citada']} não citada(s) com sinal. Gravado em {a.recorte}")
         return
-    pontos = nao_citadas(Path(a.transcricao), dados)
     sem_novo = a.sem_assunto_novo
+    pontos = nao_citadas(Path(a.transcricao), dados, not sem_novo)
     novos = [] if sem_novo else assuntos_novos(Path(a.transcricao), dados)
     termos = [p for p in dados.get("pendencias", []) if p.get("tipo") == "Termo a verificar"]
     o = ["# Falas sem citação e termos a verificar", "",

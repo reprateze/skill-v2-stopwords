@@ -14,7 +14,7 @@ própria**. Scripts Python locais conferem cada trecho citado e montam o documen
 ## Stopwords: o que esta versão testa
 
 Stopword é palavra que sozinha não diz nada sobre o sistema: artigo, preposição, pronome, muleta ("né", "tipo",
-"então"), saudação ("oi", "bom dia"). Esta versão usa as stopwords em dois lugares. **Fora isso, o fluxo, as conferências
+"então"), saudação ("oi", "bom dia"). Esta versão usa as stopwords em três lugares. **Fora isso, o fluxo, as conferências
 e o documento são os do skill-v2**, e `--sem-stopwords` reproduz o skill-v2 arquivo por arquivo (conferido no fluxo
 inteiro com as respostas gravadas).
 
@@ -44,16 +44,29 @@ As mais novas (no mínimo 5, ou 10% das falas não citadas):
 
 A lista também traz o papo fora do assunto (futebol, almoço, conexão caiu): o analista vê, mas nada é cortado.
 
+### 3. Negação por stopwords (recorte da etapa 2 e revisão do analista)
+
+O sinal "negação" do `pontos_chave.py` só reconhecia uma lista fixa ("não pode", "não vai", "não tem"...). Agora conta
+também o **"não" seguido, em até 3 palavras, de uma palavra de conteúdo** (fora das duas listas de stopwords e dos
+nomes): "Isso **não estava na proposta**?", "Vendedor **não gosta de gastar plano**", "**não dá pra vender**".
+"Não sei se isso...", "Não, tá bom, pode seguir." continuam de fora, porque depois do "não" só vem stopword. Como os
+outros sinais, não corta nada: só põe a fala no recorte da etapa 2 (marcada `não citada: negação`) e na lista do
+`falas-sem-citacao.md`. A habilidade da etapa 2 já trata a marca `negação`: não precisa reenviar.
+
+É a mudança que mais trouxe falas do gabarito para o recorte por texto a mais (tabela abaixo), e pegou o T-247 do I10,
+o item que a extração da Força de Vendas esqueceu por inteiro e que o assunto novo não pegava.
+
 ### Opções
 
 | Opção (`python -m requisitos 0 ...`) | Efeito |
 |---|---|
-| (nenhuma) | filtro e assunto novo ligados, mínimo 1 palavra de conteúdo |
-| `--sem-stopwords` | desliga os dois: igual ao skill-v2 |
+| (nenhuma) | filtro, assunto novo e negação por stopwords ligados, mínimo 1 palavra de conteúdo |
+| `--sem-stopwords` | desliga os três: igual ao skill-v2 |
 | `--min-conteudo N` | a fala precisa de N palavras de conteúdo para ficar (só para experimento) |
 
 `python -m requisitos.preparacao.stopwords saida/falas.json` mostra o que o filtro tiraria;
-`python -m requisitos.conferencia.pontos_chave ... --sem-assunto-novo` gera o recorte sem assunto novo.
+`python -m requisitos.conferencia.pontos_chave ... --sem-assunto-novo` gera o recorte sem stopwords (sem assunto novo
+e com a negação da lista fixa).
 
 ### Medição (14/12/2026)
 
@@ -70,16 +83,18 @@ gravada da Ruptura e a da rodada A1 da Força de Vendas (`testes/forca-de-vendas
 | 2 | 1,2% | 0,6% | B12, B21, B26, I7, I8 (FdV); A4, A8 (Ruptura) |
 | 3 | 2,5% | 1,2% | os de cima e B14, B27, E2, F13, F5 |
 
-**Assunto novo:**
+**Assunto novo e negação por stopwords** (recorte da etapa 2, sem → com stopwords):
 
 | | Ruptura | Força de Vendas |
 |---|---|---|
-| Item que a extração esqueceu por inteiro | E4 (produto vencido): **1º da lista** | I10 (divergência sobre a proposta): fora da lista |
-| Recorte da etapa 2 | 76% → 80% do texto | 80% → 83% |
-| Falas do gabarito fora do recorte | 6 → 4 | 24 → 23 |
+| Item que a extração esqueceu por inteiro | E4 (produto vencido): **1º da lista** do assunto novo (e agora também com o sinal de negação) | I10 (divergência sobre a proposta): fora da lista do assunto novo; **T-247 entra no recorte pela negação** |
+| Recorte da etapa 2 | 76% → 81% do texto | 80% → 84% |
+| Falas do gabarito fora do recorte | 6 → 3 | 24 → 18 |
+| Falas do gabarito nas 40 mais fortes do `falas-sem-citacao.md` | — | 13 → 17 |
 
-O I10 não é assunto novo, é um conflito sobre um assunto que a extração tem ("integração", "proposta"): contar
-palavras não pega isso.
+Só a negação por stopwords, por cima do assunto novo: Ruptura 4 → 3 falas fora (+0,5% do texto), Força de Vendas
+23 → 18 (+1,9%). O I10 não é assunto novo, é um conflito sobre um assunto que a extração tem ("integração",
+"proposta"): contar palavras novas não pega isso; a negação ("não estava na proposta") pega.
 
 Contexto de custo: somando as três etapas da Ruptura, o texto da reunião é ~27% do que vai para o Gemini; os JSONs
 (`extracao.json`, `requisitos.json`) são ~71%. O filtro economiza ~0,3% do total; o assunto novo custa ~+1% e melhora
@@ -94,6 +109,17 @@ o que a etapa 2 vê.
   classificar "fora do assunto" por vocabulário confunde papo com requisito novo citado uma vez (cortou o limite do
   conector, itens C9, C10, F8, ou o encerramento, A4); no máximo 1% do texto. O papel útil dele (mostrar o papo
   paralelo) ficou com o assunto novo, sem cortar nada.
+- **Pôr no recorte a fala vizinha curta (até N palavras de conteúdo):** as falas do gabarito que ficavam fora eram
+  quase todas respostas curtas ("Hoje é por item.", "Assim pode."), mas a regra traz muito "Isso.", "Ok.": na Ruptura,
+  +5,5% do texto para 1 fala a mais; com N = 4 ou 5, o recorte passa de 90% e perde o sentido.
+- **Pôr no recorte a confirmação curta logo depois de uma fala do recorte:** 2 falas do gabarito em 17 trazidas.
+- **Ordenar o assunto novo por palavra que se repete em 2+ falas, ou pela proporção de palavras novas:** melhora uma
+  reunião e piora a outra (Ruptura 2 → 4 acertos em 5; Força de Vendas 4 → 3 em 16). Com só duas reuniões, ficou a
+  ordenação atual.
+- **Avisar evidência sem nenhuma palavra de conteúdo em comum com o item:** as 5 que marcaria (Força de Vendas; 0 na
+  Ruptura) estão todas certas (contexto, "Vamos fazer assim: a gente fecha esse número..."): só alarme falso.
+- **Negação por stopwords só com a lista que corta:** mesmo ganho no recorte, mas "isso", "pode" (que não estão nela)
+  contavam como conteúdo depois do "não"; com as duas listas, uma fala a menos e 17 (não 16) do gabarito no topo da lista.
 
 ## Fluxo
 

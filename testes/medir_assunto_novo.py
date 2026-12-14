@@ -3,7 +3,8 @@
 testes/medir_assunto_novo.py — mede o "assunto novo" (pontos_chave.py) contra os gabaritos.
 
 Pergunta: o item que a extração da etapa 1 esqueceu por inteiro aparece no topo da lista de assunto novo? E quanto o
-recorte-chave da etapa 2 cresce por isso?
+recorte-chave da etapa 2 cresce com as stopwords (assunto novo e negação por stopwords), e quantas falas do gabarito
+ele passa a ter?
 
 Extrações usadas (respostas reais do Gemini):
   Ruptura          demo/gravadas/etapa-1.txt (roda a preparação, a anonimização da demo e a etapa 1)
@@ -82,7 +83,8 @@ def main():
             for item, ff in sorted(esquecidos.items()):
                 print(f"   item esquecido pela extração {item}: " + ", ".join(
                     f"{x} na posição {pos[x]}" if x in pos else f"{x} fora da lista" for x in sorted(ff)))
-            for rot, com in (("recorte sem assunto novo", False), ("recorte com assunto novo", True)):
+            for rot, com in (("recorte sem stopwords (skill-v2)", False),
+                             ("recorte com stopwords (assunto novo e negação)", True)):
                 ids = ids_recorte(transcricao, dados, tmp / f"recorte-{com}.md", com)
                 pct = 100 * sum(len(falas[x]) for x in ids if x in falas) / total
                 print(f"   {rot}: {len(ids)} falas, {pct:.0f}% do texto; falas do gabarito fora: {len(gfalas - ids)}")

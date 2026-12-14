@@ -137,5 +137,29 @@ class AssuntoNovo(unittest.TestCase):
         self.assertNotIn("assunto novo", sem.read_text(encoding="utf-8"))
 
 
+class NegacaoPorStopwords(unittest.TestCase):
+    """14/12/2026: o sinal de negação só via "não pode", "não vai"...; o T-247 da Força de Vendas ("Isso não estava na
+    proposta?", item I10 que a extração esqueceu) ficava fora do recorte da etapa 2. Usa as duas listas: a que corta não
+    tem "isso", "pode" (confirmação), que depois de um "não" não dizem nada."""
+
+    SW2 = carregar(LISTA_CORTE, LISTA_ASSUNTO)
+
+    def test_nao_seguido_de_conteudo_e_negacao(self):
+        for t in ("Isso não estava na proposta?", "Vendedor não gosta de gastar plano.",
+                  "Ele conta como estoque, mas não dá pra vender."):
+            with self.subTest(fala=t):
+                self.assertIn("negação", pontos_chave.sinais(t, self.SW2))
+
+    def test_nao_seguido_so_de_stopword_nao_e(self):
+        for t in ("Eu não sei se isso já existe hoje.", "Não, tá bom, pode seguir assim.",
+                  "Não, Fernanda, pode ser."):
+            with self.subTest(fala=t):
+                self.assertNotIn("negação", pontos_chave.sinais(t, self.SW2, nomes_participantes(["Fernanda Lima"])))
+
+    def test_sem_stopwords_e_a_lista_fixa_do_v2(self):
+        self.assertNotIn("negação", pontos_chave.sinais("Isso não estava na proposta?"))
+        self.assertIn("negação", pontos_chave.sinais("O vendedor não pode ver a margem."))
+
+
 if __name__ == "__main__":
     unittest.main()
