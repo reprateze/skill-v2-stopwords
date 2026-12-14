@@ -207,7 +207,7 @@ def anonimizar(pasta: Path):
     avisos.append("Transcrição anonimizada no computador: falantes pelo papel, termos sigilosos "
                   "como <MARCADOR>, e-mail/telefone/CPF/CNPJ trocados.")
 
-    mantidos, removidos = pb.gravar(saida, nome, blocos, avisos)
+    mantidos, removidos = pb.gravar(saida, nome, blocos, avisos, filtro=dados.get("filtro_stopwords"))
 
     linhas = ["# Participantes (anonimizado: o nome virou o papel)", f"Reunião: {nome}", "",
               "| Nome (como na transcrição) | Nº de falas | Papel / Área (preencher) |", "|---|---|---|"]

@@ -17,6 +17,7 @@ Depois de cada etapa, este script:
 
 Comandos (a resposta pode ser arquivo ou "-" para ler da entrada padrão):
   python -m requisitos 0 TRANSCRICAO [--nome "Nome da reunião"]   script: numera as falas e tira só ruído certo
+                                   [--sem-stopwords] [--min-conteudo N]  (filtro de stopwords: ligado, mínimo 1)
   python -m requisitos anonimizar                                  depois de preencher participantes.md e sigilosos.txt
   python -m requisitos 1 RESPOSTA...                              etapa 1 (extração)
   python -m requisitos 2 RESPOSTA...                              etapa 2 (consolidação) e documento
@@ -176,6 +177,9 @@ def etapa0(f: Fluxo, a):
     cmd = [PREPARAR, Path(a.args[0]).resolve(), "--saida", f.saida]
     if a.nome:
         cmd += ["--nome-reuniao", a.nome]
+    if a.sem_stopwords:
+        cmd += ["--sem-stopwords"]
+    cmd += ["--min-conteudo", a.min_conteudo]
     f.p.mkdir(parents=True, exist_ok=True)
     cod, out = rodar(cmd, f.p)
     print(out)
@@ -340,6 +344,10 @@ def main():
     ap.add_argument("args", nargs="*")
     ap.add_argument("--pasta", default="execucao-gemini", help="pasta de trabalho (padrão: ./execucao-gemini)")
     ap.add_argument("--nome", help="nome da reunião (etapa 0)")
+    ap.add_argument("--sem-stopwords", action="store_true",
+                    help="etapa 0 sem o filtro de stopwords (igual ao skill-v2, para comparar)")
+    ap.add_argument("--min-conteudo", type=int, default=1,
+                    help="etapa 0: palavras de conteúdo que a fala precisa ter para ficar (padrão: 1)")
     a = ap.parse_args()
     f = Fluxo(Path(a.pasta).resolve())
     if a.etapa in ("0", "1", "2", "3") and not a.args:

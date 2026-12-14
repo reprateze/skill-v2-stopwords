@@ -1,0 +1,57 @@
+# Stopwords do português falado em reunião: palavras que sozinhas não dizem nada sobre o sistema.
+# Uso: requisitos/preparacao/stopwords.py. Uma palavra (ou várias, separadas por espaço) por linha; "#" é comentário.
+# Uma fala só é removida se, tirando estas palavras e os nomes dos participantes, não sobrar NENHUMA palavra.
+# Não ponha aqui palavras de negação, de decisão ou números: o script já as protege, mas a lista fica mais clara assim.
+# Quer testar outra lista? Copie este arquivo e rode a preparação com --stopwords outro-arquivo.txt.
+
+# artigos, preposições e contrações
+a o as os um uma uns umas
+de do da dos das d
+em no na nos nas num numa
+por pelo pela pelos pelas
+para pra pro pras pros
+com sem sob sobre entre até após ante desde contra
+ao aos à às
+dum duma
+# pronomes
+eu tu ele ela nós vós eles elas você vocês
+me te se vos lhe lhes
+meu minha meus minhas teu tua seu sua seus suas nosso nossa nossos nossas dele dela deles delas
+mim ti si comigo contigo conosco consigo
+este esta estes estas esse essa esses essas aquele aquela aqueles aquelas isto aquilo
+deste desta desse dessa disso disto daquele daquela daquilo neste nesta nesse nessa nisso nisto naquele naquela
+que qual quais quem cujo cuja onde quando quanto quanta quantos quantas
+algum alguma alguns algumas outro outra outros outras tudo todo toda todos todas
+cada certo certa mesmo mesma mesmos mesmas tal tais
+# conjunções
+e ou mas porém contudo todavia entretanto porque pois como caso embora então logo portanto
+também ainda já
+# verbos de ligação e auxiliares (formas comuns na fala)
+é são era eram foi foram ser sendo sido seja sejam será serão seria
+está estão estava estavam estar estou esteve estive estamos estaria
+tá tão tô tava tavam
+tem têm tinha tinham ter tenho tive teve temos tendo teria
+há havia haver houve
+vai vão vou ia iam ir indo vamos bora
+fazer faz faço fez fiz feito fazendo
+dar dá dou deu dei dando
+ver vê vejo viu vi vendo
+deixa deixo deixar
+acho acha achei
+falar fala falei falando falou
+olha olhe olhem veja vejam
+sabe sabem sei
+# advérbios vagos
+aqui aí ali lá cá agora hoje depois antes bem mal muito pouco mais menos tanto
+assim só somente apenas quase talvez lógico claro realmente exatamente justamente
+# muletas e marcas da fala
+né tipo enfim bom ah oh eh ei opa hum hm uhum aham ahn ãh éh
+cara gente pessoal galera turma
+beleza blz show legal joia jóia massa ótimo ótima perfeito perfeita maravilha excelente top
+caramba poxa puxa uau
+desculpa desculpe perdão licença
+risos
+verdade razão
+# saudações e despedidas
+oi olá alô tchau valeu obrigado obrigada obrigadão brigado abraço abraços
+dia tarde noite boa

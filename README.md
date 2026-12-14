@@ -1,18 +1,66 @@
-# skill-v2: etapas separadas
+# skill-v2-stopwords: etapas separadas + filtro de stopwords (teste)
+
+Cópia do [skill-v2](https://github.com/reprateze/skill-v2) (ramo `etapas-separadas`, commit `a9f3605`) para testar a
+sugestão da gestora: **usar stopwords para tirar, antes da IA, as falas que não dizem nada**. Todo o resto (habilidades,
+resolvedor, validador, documento) é igual ao skill-v2. O que mudou está na seção
+[Filtro de stopwords](#filtro-de-stopwords-o-que-esta-versao-testa).
+
+---
 
 Gera o documento de levantamento de requisitos a partir da transcrição de uma reunião do Google Meet, para o analista
 não precisar rever a gravação. A IA (Gemini, por habilidades) trabalha em **etapas separadas, cada uma numa conversa
 própria**. Scripts Python locais conferem cada trecho citado e montam o documento.
 
-Esta é a versão de etapas separadas. A versão de **uma conversa só** está no repositório
-[skill-v3](https://github.com/reprateze/skill-v3). As duas usam **os mesmos scripts e as mesmas regras de extração**;
-a única diferença é como o trabalho da IA é dividido. Assim dá para medir se separar em etapas muda o resultado.
+## Filtro de stopwords (o que esta versão testa)
+
+Stopword é palavra que sozinha não diz nada sobre o sistema: artigo, preposição, pronome, muleta ("né", "tipo",
+"então"), saudação ("oi", "bom dia"). Na preparação (passo 0), depois das regras de ruído do skill-v2, o script:
+
+1. tira de cada fala as stopwords (`requisitos/preparacao/stopwords-pt.txt`, editável) e os nomes dos participantes;
+2. se não sobrar nenhuma palavra de conteúdo, a fala **inteira** sai da transcrição enviada à IA e vai para o
+   `limpeza.md` com o motivo "sem palavra de conteúdo (só stopwords)";
+3. **nunca sai**, mesmo sem conteúdo: fala com número, negação, `<MARCADOR>`, pergunta (`?`) ou confirmação/decisão
+   ("Fechado.", "Combinado.", "Certo.", "Pode.").
+
+Por que a fala sai inteira e as stopwords não são apagadas de dentro das falas: a IA cita trecho literal e o resolvedor
+procura esse trecho na transcrição. Com as falas mutiladas, a citação deixaria de bater com a reunião original.
+
+Opções do passo 0 (`python -m requisitos 0 ...` ou `python -m requisitos.preparacao.transcricao ...`):
+
+| Opção | Efeito |
+|---|---|
+| (nenhuma) | filtro ligado, mínimo 1 palavra de conteúdo |
+| `--sem-stopwords` | desliga: a saída fica idêntica à do skill-v2 (conferido nas duas reuniões de teste) |
+| `--min-conteudo N` | a fala precisa de N palavras de conteúdo para ficar (só para experimento, veja a medição) |
+| `--stopwords lista.txt` | usa outra lista |
+
+Para ver o que sairia sem rodar o fluxo: `python -m requisitos.preparacao.stopwords saida/falas.json [--min-conteudo 2]`.
+
+### Medição contra os gabaritos (14/12/2026)
+
+Falas a mais que saem em relação ao skill-v2 e falas citadas no gabarito (regras, pendências, "manter") que se perdem:
+
+| `--min-conteudo` | Ruptura (116 falas) | Força de Vendas (367 falas) | Itens do gabarito perdidos |
+|---|---|---|---|
+| **1 (padrão)** | 3 falas, 0,3% do texto | 5 falas, 0,2% do texto | **nenhum** (todas eram cumprimentos que o gabarito manda tirar) |
+| 2 | 6 falas, 1,2% | 14 falas, 0,6% | Força de Vendas: B12, B21, B26, I7, I8 ("Hoje é por item."); Ruptura: o encerramento que deve ficar (A4) e a identificação de quem fala no microfone de sala (A8) |
+| 3 | 9 falas, 2,5% | 22 falas, 1,2% | os de cima e ainda B14, B27, E2, F13 (Força de Vendas) e F5 (Ruptura) |
+
+Para refazer a tabela: `python testes/medir_stopwords.py` (com `--detalhe` lista cada fala).
+A proteção de confirmação já segurou uma fala do gabarito: "Certo." (T-324, item C12 da Força de Vendas).
+Fluxo completo com as respostas gravadas (`demo/`): 0 erros no validador, nenhuma citação caiu em fala filtrada.
+
+**Leitura:** as regras de ruído do skill-v2 já tiravam quase tudo o que é seguro tirar. As stopwords acrescentam pouco
+(menos de 0,5% do texto) sem perder nada; apertar o critério começa a perder regras de negócio logo no nível 2, porque
+em reunião muita decisão vem em fala curta ("Hoje é por item."). Falta medir numa reunião real, que tende a ter mais
+conversa fora do assunto do que as reuniões de teste.
 
 ## Fluxo
 
 ```
 Transcrição do Meet (.txt ou .docx)
   -> [script]  Preparação: numera as falas ([T-001]...) e tira só ruído certo (cumprimentos, teste de áudio, despedidas)
+               e, nesta versão, as falas sem palavra de conteúdo depois de tirar as stopwords
   -> [script]  Privacidade: nomes viram papéis, termos sigilosos viram <MARCADOR>, e-mail/telefone/CPF/CNPJ saem
   -> [Gemini]  Etapa 1, extração (conversa nova): lê a reunião inteira e devolve contexto, objetivo, requisitos e pendências
   -> [script]  Confere a extração e monta o recorte-chave
@@ -51,7 +99,7 @@ O código é um pacote Python, `requisitos/`, dividido pelo momento do fluxo em 
 
 | Pasta / módulo | O que faz |
 |---|---|
-| `preparacao/` | Antes da IA. `leitura`: lê o Meet (TXT ou DOCX), o Teams (VTT/DOCX) ou texto. `falas`: junta e numera as falas. `ruido`: decide o que é ruído certo. `transcricao`: grava a transcrição numerada e o `limpeza.md`. `anonimizacao`: troca nomes e termos sigilosos antes de qualquer envio e, no fim, devolve os termos reais numa cópia do documento (`--restaurar`) |
+| `preparacao/` | Antes da IA. `leitura`: lê o Meet (TXT ou DOCX), o Teams (VTT/DOCX) ou texto. `falas`: junta e numera as falas. `ruido`: decide o que é ruído certo. `stopwords`: filtro de stopwords (esta versão). `transcricao`: grava a transcrição numerada e o `limpeza.md`. `anonimizacao`: troca nomes e termos sigilosos antes de qualquer envio e, no fim, devolve os termos reais numa cópia do documento (`--restaurar`) |
 | `conferencia/` | Depois da IA. `respostas`: lê a resposta do Gemini (em pedaços, cortada ou sem as cercas). `resolvedor`: troca cada trecho citado pelo ID e horário da fala. `validador/`: confere IDs, horários, citações, listas fechadas e a coerência do JSON. `pontos_chave`: falas importantes que nenhum item citou |
 | `documento/` | Sem IA. `gerador`: monta o documento padrão a partir do JSON conferido. `word`: Markdown para Word (LibreOffice ou, no Windows, o próprio Word) |
 | `fluxo.py` | Chama os módulos na ordem certa depois de cada resposta e prepara os anexos do passo seguinte (`python -m requisitos`) |
@@ -131,7 +179,7 @@ requisitos/                 o código (pacote Python)
   plataforma.py             Windows e Linux
 gemini/                     habilidades e guia de uso
 demo/                       reunião de exemplo, arquivos de privacidade e respostas gravadas
-testes/                     reuniões de teste com gabarito
+testes/                     reuniões de teste com gabarito e medir_stopwords.py
 ```
 
 Transcrições e execuções (`execucao*/`, `execucoes/`, incluindo as pastas `privado/`) ficam fora do repositório, pelo
