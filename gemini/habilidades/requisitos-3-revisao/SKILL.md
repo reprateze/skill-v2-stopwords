@@ -22,6 +22,13 @@ description: "Etapa 3 de 3 (opcional) do levantamento de requisitos por etapas s
 - Aponte só o que tem base na transcrição e de que você tem segurança. Não aponte estilo, redação ou preferência. **Máximo de 10 apontamentos**, os mais importantes primeiro. Se não encontrar problema, devolva a lista vazia: isso também é um resultado.
 - **Evidências:** em `Valor`, `Status` e `Interpretação`, cite a fala que contradiz o item (e, se ajudar, a fala que o item usou). Em `Omissão`, cite a fala com o que ficou de fora.
 
+
+# Antes de apontar: não crie falso alarme
+- **Fórmula:** antes de dizer que uma conta está invertida ou errada, refaça a conta com o exemplo numérico da reunião, se houver. "Subtrair A de B" é `B − A`. Se o item está certo mas ambíguo, o tipo é `Interpretação`, com a sugestão de reescrever como expressão, e não `Valor`.
+- **Eco não é proposta:** resposta curta que repete parte da frase do outro ("— você apaga o anterior e adiciona o atualizado? — Eu adiciono.") confirma o que foi dito; não aponte como proposta conflitante.
+- **Dúvida não se espalha:** incerteza dita sobre um item ("acho que o de neutropenia também vai ser") vale só para ele; não rebaixe os outros, ditos com certeza na mesma conversa.
+- **Retratação:** fala que a própria pessoa desfaz logo depois ("não, tô começando a confundir") não sustenta apontamento.
+- Na dúvida entre apontar e não apontar um `Valor` ou `Status`, aponte como `Interpretação` e diga o que confirmar: um alarme falso faz o analista corrigir o que estava certo.
 # Evidências: trecho literal, nunca ID digitado
 - Toda evidência é um objeto `{"trecho": "..."}` com um **trecho curto (4 a 10 palavras) copiado da fala**, exatamente como está na `transcricao.md`. O script do usuário acha a fala e preenche o ID e o horário. **Nunca digite `T-XXX` nem horário.**
 - Copie a fala como está, inclusive com "né" ou "tipo" se estiverem no meio; de preferência escolha um trecho sem eles. Não corrija, não resuma, não troque palavras.

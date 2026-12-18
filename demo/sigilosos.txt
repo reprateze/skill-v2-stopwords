@@ -1,6 +1,6 @@
 # Termos sigilosos: um por linha. Antes de qualquer envio ao Gemini, cada um vira um marcador.
 #   Vale Verde => EMPRESA_CLIENTE       (vira <EMPRESA_CLIENTE>)
-#   Pouso Alegre                        (sem "=>": vira <SIGILOSO_01>, <SIGILOSO_02>...)
+#   Pouso Alegre                        (sem "=>": vira <SIGILOSO_01>... e a IA não sabe o que é; prefira um rótulo)
 # Nomes dos participantes NÃO precisam entrar aqui: viram o papel preenchido no participantes.md.
 # E-mail, telefone, CPF e CNPJ são trocados sozinhos.
 # Cuidado: nome de sistema que a análise precisa (ex.: Protheus, SAP) normalmente NÃO é sigiloso.

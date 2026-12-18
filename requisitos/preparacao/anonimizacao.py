@@ -47,7 +47,7 @@ RE_MARCADOR = re.compile(r"<[A-Z][A-Z0-9_]*>")
 
 CABECALHO_SIGILOSOS = """# Termos sigilosos: um por linha. Antes de qualquer envio ao Gemini, cada um vira um marcador.
 #   Vale Verde => EMPRESA_CLIENTE       (vira <EMPRESA_CLIENTE>)
-#   Pouso Alegre                        (sem "=>": vira <SIGILOSO_01>, <SIGILOSO_02>...)
+#   Pouso Alegre                        (sem "=>": vira <SIGILOSO_01>... e a IA não sabe o que é; prefira um rótulo)
 # Nomes dos participantes NÃO precisam entrar aqui: viram o papel preenchido no participantes.md.
 # E-mail, telefone, CPF e CNPJ são trocados sozinhos.
 # Cuidado: nome de sistema que a análise precisa (ex.: Protheus, SAP) normalmente NÃO é sigiloso.
@@ -254,6 +254,18 @@ def anexos_anonimizados(pasta: Path, regras):
     return msgs
 
 
+def aviso_sem_rotulo(termos):
+    """Termo do sigilosos.txt sem "=>" vira <SIGILOSO_NN>: a IA não sabe se é pessoa, sistema ou empresa
+    (validação de 18/12/2026: <SIGILOSO_01> a <SIGILOSO_09> sem papel, um deles era o sistema de exames)."""
+    sem = [(t, s) for t, s in termos if re.fullmatch(r"<SIGILOSO_\d+>", s)]
+    if not sem:
+        return []
+    return [f"AVISO: {len(sem)} termo(s) do sigilosos.txt sem rótulo; a IA não sabe se é pessoa, sistema ou empresa: "
+            + ", ".join(f"{t} -> {s}" for t, s in sem)
+            + ". Dê um rótulo que diga o que é (ex.: 'Fulana => MEDICA_RESPONSAVEL', 'Sistema X => SISTEMA_DE_EXAMES') "
+              "e rode o anonimizar de novo."]
+
+
 def anonimizar(pasta: Path):
     saida, priv = pasta / "saida", pasta / "privado"
     priv.mkdir(exist_ok=True)
@@ -306,7 +318,7 @@ def anonimizar(pasta: Path):
     sobras = sorted({p for n in papeis if not pb.eh_compartilhado(n)
                      for p in n.split() if len(p) >= 3 and padrao(p).search(texto_final)}
                     | {t for t, _ in termos if padrao(t).search(texto_final)})
-    return nome, mantidos, removidos, contagem, sobras, anexos_anonimizados(pasta, regras)
+    return nome, mantidos, removidos, contagem, sobras, anexos_anonimizados(pasta, regras) + aviso_sem_rotulo(termos)
 
 
 def restaurar(pasta: Path, arq: Path):

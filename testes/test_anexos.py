@@ -12,7 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from requisitos.preparacao.anonimizacao import anexos_anonimizados, montar_regras, termos_glossario  # noqa: E402
+from requisitos.preparacao.anonimizacao import (anexos_anonimizados, aviso_sem_rotulo, ler_sigilosos,  # noqa: E402
+                                                 montar_regras, termos_glossario)
 
 RAIZ = Path(__file__).resolve().parents[1]
 REGRAS = montar_regras({"Ana Souza": "Analista de Dados"}, [("Hospital Vida", "<SIGILOSO_01>")])[0]
@@ -57,7 +58,21 @@ class Glossario(unittest.TestCase):
     def test_glossario_do_projeto_tem_termos_e_a_confirmar_fica_fora(self):
         termos = termos_glossario((RAIZ / "glossario.md").read_text(encoding="utf-8"))
         self.assertTrue(any(t.startswith("| Apelis |") for t in termos))
-        self.assertFalse(any("SEPS" in t for t in termos))
+        self.assertTrue(any(t.startswith("| Sepse |") for t in termos))
+        self.assertFalse(any(t.startswith("| [") for t in termos))
+
+
+class SigilosoSemRotulo(unittest.TestCase):
+    def test_avisa_termo_sem_rotulo_e_cala_com_rotulo(self):
+        with tempfile.TemporaryDirectory() as t:
+            arq = Path(t) / "sigilosos.txt"
+            arq.write_text("Hospital Vida => EMPRESA_CLIENTE\nSistema X\n", encoding="utf-8")
+            avisos = aviso_sem_rotulo(ler_sigilosos(arq))
+            self.assertEqual(len(avisos), 1)
+            self.assertIn("Sistema X -> <SIGILOSO_01>", avisos[0])
+            self.assertNotIn("Hospital Vida", avisos[0])
+            arq.write_text("Hospital Vida => EMPRESA_CLIENTE\n", encoding="utf-8")
+            self.assertEqual(aviso_sem_rotulo(ler_sigilosos(arq)), [])
 
 
 if __name__ == "__main__":

@@ -31,6 +31,7 @@ description: "Etapa 2 de 3 do levantamento de requisitos por etapas separadas: a
 # Critérios de aceite
 - Para **cada** requisito do `extracao.json`, um ou mais critérios em **Dado / Quando / Então**, com resultado verificável. Use os IDs exatamente como estão.
 - **Um cenário por critério:** fluxo principal, cada exceção, cada perfil e cada bloqueio viram critérios separados, com o mesmo `requisito` e `cenario` diferente.
+- **Conta e hipótese no critério:** fórmula como expressão explícita e, quando houver, com o exemplo numérico da reunião; nunca "subtrair X de Y". Referência provisória ou hipótese que o requisito registra vai no critério com o valor ("usa a linha original com DNR como referência provisória"), e não como "usa referência provisória".
 - **Limites de valor ou prazo:** cubra no limite, abaixo e acima, quando o limite foi dito. **Exemplos citados na reunião** (datas, casos, contagens) viram critérios.
 - Em `ressalva`, registre só o que está em aberto na base (provisório, divergente, lacuna, termo a verificar); sem isso, `Nenhuma`.
 - Requisito em que não dá para escrever um critério verificável: não invente; ele já tem a pendência no `extracao.json`.
