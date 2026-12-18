@@ -260,7 +260,7 @@ def restaurar(pasta: Path, arq: Path):
         if len(termo) > len(volta.get(sub, "")):
             volta[sub] = termo
     for sub, termo in sorted(volta.items(), key=lambda x: -len(x[0])):
-        texto = texto.replace(sub, termo)
+        texto = texto.replace(f"`{sub}`", termo).replace(sub, termo)  # o gerador põe <MARCADOR> entre crases
     destino = arq.with_name(arq.stem + "-nomes-reais" + arq.suffix)
     destino.write_text(texto, encoding="utf-8")
     return destino

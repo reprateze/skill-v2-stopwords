@@ -40,6 +40,22 @@ def cel(t):
     return re.sub(r"\s+", " ", t.replace("|", "/")).strip() or "—"
 
 
+RE_TAG = re.compile(r"<(/?[A-Za-z_][\w\-]*)>")
+
+
+def seguro(md):
+    """`<indicador>`, `<PHONE_NUMBER>`... entre crases: sem isso, quem renderiza o Markdown (Azure DevOps, Obsidian,
+    o chat da IA) lê como tag HTML e some com o texto ("bucket/<indicador>/<ano>/" vira "bucket///")."""
+    partes = re.split(r"(`[^`\n]+`)", md)
+    return "".join(x if x.startswith("`") else RE_TAG.sub(r"`<\1>`", x) for x in partes)
+
+
+def chave(item_id):
+    """RF-01, RF01, rn1 -> RF1; serve para achar o item de um apontamento da revisão."""
+    m = re.fullmatch(r"([A-Za-z]+)[-\s]*0*(\d+)", str(item_id or "").strip())
+    return f"{m.group(1).upper()}{int(m.group(2))}" if m else str(item_id or "").strip().upper()
+
+
 def evid(item):
     evs = item.get("evidencias") or []
     out = []
@@ -87,6 +103,13 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
                      "descricao": f"Eixo '{e}' não foi tratado na reunião: levantar na investigação técnica.",
                      "impacto": "Necessário para a Spike e as OS.", "evidencias": [], "_script": True})
 
+    aps = d.get("apontamentos_revisao")
+    apontados = {chave(x.get("item")) for x in aps or [] if x.get("item")}
+
+    def marca(*ids):
+        """Item com apontamento da revisão ainda não resolvido: o corpo não muda, mas fica avisado."""
+        return " ⚠ ver Anexo E" if any(chave(i) in apontados for i in ids if i) else ""
+
     o = []
     o += ["# Levantamento de Requisitos", "",
           f"**Demanda / Título:** {d.get('demanda') or d.get('reuniao') or '—'}  ",
@@ -96,6 +119,10 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
           "scripts conferiram cada trecho e montaram este documento. Toda referência `[T-XXX]` aponta para uma fala "
           "real da reunião. Revise começando pelo Anexo A"
           + (" e pelo Anexo E (revisão independente)." if d.get("apontamentos_revisao") is not None else "."), ""]
+    if aps:
+        o += [f"**⚠ Atenção:** a revisão independente fez {len(aps)} apontamento(s) que **ainda não foram aplicados** "
+              "neste documento. Os itens marcados ⚠ podem estar errados ou incompletos: decida cada apontamento do "
+              "Anexo E antes de usar o item (por exemplo, para escrever a User Story).", ""]
 
     # 1. Contexto e objetivo
     o += ["## 1. Contexto e Objetivo", "", "**Contexto:**", ""]
@@ -126,7 +153,7 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
     for r in rfs:
         obs = "; ".join(x for x in (r.get("excecoes_negacoes"), r.get("valores_prazos"),
                                     ("Evolução: " + r["evolucao"]) if r.get("evolucao") else "") if x)
-        linhas.append([f"{rn(r.get('id'))} ({r.get('id')})", f"{r.get('topico', '')}: {r.get('descricao', '')}",
+        linhas.append([f"{rn(r.get('id'))} ({r.get('id')}){marca(r.get('id'), rn(r.get('id')))}", f"{r.get('topico', '')}: {r.get('descricao', '')}",
                        obs, r.get("status"), evid(r)])
     o += tabela(["ID (Origem)", "Regra / Condição / Parâmetro", "Exceções / Negações / Valores / Evolução", "Status",
                  "Evidências"], linhas, "Nenhuma regra de negócio registrada.")
@@ -140,7 +167,7 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
             daquele = [r for r in rnfs if r.get("categoria") == e]
             for r in daquele:
                 usados.add(id(r))
-                linhas.append([f"{r.get('id')} / {e}", r.get("descricao"), SITUACAO.get(r.get("status"), "—"),
+                linhas.append([f"{r.get('id')}{marca(r.get('id'))} / {e}", r.get("descricao"), SITUACAO.get(r.get("status"), "—"),
                                "; ".join(x for x in (r.get("excecoes_negacoes"), r.get("valores_prazos")) if x),
                                evid(r)])
             if not daquele:
@@ -148,7 +175,7 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
                                "Responsável: Engenharia de Dados", "—"])
     for r in rnfs:
         if id(r) not in usados:
-            linhas.append([f"{r.get('id')} / {r.get('categoria') or '—'}", r.get("descricao"),
+            linhas.append([f"{r.get('id')}{marca(r.get('id'))} / {r.get('categoria') or '—'}", r.get("descricao"),
                            SITUACAO.get(r.get("status"), "—"),
                            "; ".join(x for x in (r.get("excecoes_negacoes"), r.get("valores_prazos")) if x), evid(r)])
     o += tabela(["ID / Eixo", "Especificação / Parâmetro", "Situação", "Limitações / Dependências", "Evidências"],
@@ -161,7 +188,7 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
         fase = c.get("fase") or "A definir"
         texto = (f"[{fase}] {c.get('cenario', '')}. **Dado** {c.get('dado', '')}; **Quando** {c.get('quando', '')}; "
                  f"**Então** {c.get('entao', '')}")
-        linhas.append([f"CA{k:02d}", rn(c.get("requisito")), texto, c.get("ressalva") or "Nenhuma", evid(c)])
+        linhas.append([f"CA{k:02d}{marca(f'CA{k}')}", rn(c.get("requisito")), texto, c.get("ressalva") or "Nenhuma", evid(c)])
     o += tabela(["ID", "Vínculo", "Critério de Aceite (Dado / Quando / Então)", "Ressalva", "Evidências"],
                 linhas, "Nenhum critério de aceite registrado.")
 
@@ -229,7 +256,6 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
                      "confira na mesma lista.")
 
     # Anexo E (só quando a revisão independente rodou): apontamentos, sem mudar os itens
-    aps = d.get("apontamentos_revisao")
     anexo_e = []
     if aps is not None:
         anexo_e = ["", "## Anexo E — Revisão independente", "",
@@ -251,7 +277,7 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
         o += tabela(["Fala", "Horário", "Quem (papel)", "Texto"],
                     [[b, ditas[b][0], ditas[b][1], ditas[b][2]] for b in citados], "Nenhuma fala citada.")
     o += anexo_e
-    return "\n".join(o).rstrip() + "\n"
+    return seguro("\n".join(o).rstrip() + "\n")
 
 
 def main():
