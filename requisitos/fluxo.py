@@ -28,7 +28,9 @@ Comandos (a resposta pode ser arquivo ou "-" para ler da entrada padrão):
 
 Privacidade: nada vai para o Gemini antes do "anonimizar" (nomes viram papéis, termos sigilosos viram <MARCADOR>).
 Os originais ficam em privado/ (nunca anexe). No fim sai também o documento com os termos reais (-nomes-reais).
-Opção --pasta (padrão: ./execucao-gemini). Coloque o roteiro como roteiro.md (ou .txt/.docx/.pdf) dentro da pasta.
+Opção --pasta (padrão: ./execucao-gemini). Coloque o roteiro como roteiro.md (ou .txt) e, se quiser, um glossario.md dentro da pasta ANTES do anonimizar:
+eles passam pela mesma anonimização da transcrição (.docx e .pdf não vão: salve como .md). O glossário
+do projeto (glossario.md na raiz) não passa por aqui: suba-o nos arquivos da habilidade no Gemini.
 Sem dependências externas.
 """
 
@@ -80,7 +82,8 @@ class Fluxo:
         self.saida = pasta / "saida"
 
     def roteiro(self):
-        return sorted(self.p.glob("roteiro.*")) + sorted(self.p.glob("glossario.*"))
+        """Roteiro e glossário já anonimizados: o anonimizar grava em saida/ (.docx e .pdf não vão)."""
+        return [a for a in (self.saida / "roteiro.md", self.saida / "glossario.md") if a.exists()]
 
     def ok(self, n):
         return (self.p / ETAPAS[n][3]).exists()

@@ -50,3 +50,15 @@ junta sozinho. Se ainda assim ele escrever `CONTINUA`, diga "continue" e passe t
 `python -m requisitos 1 r1.txt r2.txt`.
 
 `python -m requisitos status` mostra em que passo você está.
+
+## Glossário (18/12/2026)
+
+Suba o `glossario.md` da raiz do projeto **nos arquivos da habilidade** de extração (e na de consolidação, quando
+houver), junto com as habilidades atualizadas. Com ele, a IA usa o termo certo ("Apelis", e não "apeliz") nos textos,
+e o trecho citado continua como está na fala. Termo fora do glossário, ou sem glossário, vira a pendência
+"Termo a verificar", como antes. Linha com o termo entre colchetes (`[SEPS]`) está a confirmar e é ignorada.
+
+Esse arquivo vai para o Gemini **sem anonimização**: não ponha nele nome de cliente nem termo sigiloso. Termo de um
+cliente vai num `glossario.md` dentro da pasta da execução, e o roteiro vai num `roteiro.md` (ou `.txt`) também na
+pasta: o `anonimizar` passa os dois pela mesma anonimização da transcrição e o fluxo anexa nas etapas. `.docx` e `.pdf`
+não são anexados (não dá para anonimizar): salve como `.md`.

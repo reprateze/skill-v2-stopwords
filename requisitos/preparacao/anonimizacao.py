@@ -197,6 +197,63 @@ def gravar_sugestoes(pasta: Path):
 
 # ------------------------------------------------------------------ principal
 
+# ------------------------------------------------------------------ roteiro e glossário (também vão para a IA)
+
+ANEXOS_TEXTO = (".md", ".txt")
+CABECALHO_GLOSSARIO = "| Termo certo | Como pode aparecer na transcrição | O que é |"
+
+
+def termos_glossario(texto):
+    """Linhas de termo do glossário: linhas de tabela com o termo preenchido (sem cabeçalho, |---| nem '[...]')."""
+    out = []
+    for linha in texto.splitlines():
+        if not linha.strip().startswith("|"):
+            continue
+        cel = [c.strip() for c in linha.strip().strip("|").split("|")]
+        if not cel[0] or cel[0].startswith("[") or re.fullmatch(r"[-: ]+", cel[0]) or cel[0].lower() == "termo certo":
+            continue
+        out.append("| " + " | ".join((cel + ["", ""])[:3]) + " |")
+    return out
+
+
+def anexos_anonimizados(pasta: Path, regras):
+    """O roteiro e o glossário também vão para o Gemini: passam pela mesma troca da transcrição e ficam em saida/
+    (é de lá que o fluxo anexa). Só .md e .txt: .docx e .pdf não dá para anonimizar aqui, então não vão.
+    O glossário do projeto (glossario.md na raiz) não entra aqui: ele vai nos arquivos da habilidade no Gemini.
+    Este é o da pasta (termos de um cliente/reunião); sem nenhum termo preenchido, não vai.
+    Devolve as linhas para mostrar no terminal."""
+    saida, msgs = pasta / "saida", []
+    for nome in ("roteiro", "glossario"):
+        destino = saida / f"{nome}.md"
+        if destino.exists():
+            destino.unlink()
+        achados = sorted(pasta.glob(f"{nome}.*"))
+        for x in achados:
+            if x.suffix.lower() not in ANEXOS_TEXTO:
+                msgs.append(f"AVISO: {x.name} não vai para o Gemini (só .md ou .txt passam pela anonimização). "
+                            f"Salve o conteúdo como {nome}.md na pasta e rode o anonimizar de novo.")
+        textos = [x.read_text(encoding="utf-8", errors="replace") for x in achados if x.suffix.lower() in ANEXOS_TEXTO]
+        if nome == "roteiro":
+            if textos:
+                destino.write_text(trocar("\n\n".join(textos), regras, Counter()), encoding="utf-8")
+                msgs.append("Roteiro: anonimizado e anexado nas etapas (cobertura do roteiro no Anexo B).")
+            else:
+                msgs.append("Roteiro: nenhum roteiro.md na pasta; a cobertura do roteiro fica vazia.")
+            continue
+        termos = list(dict.fromkeys(t for x in textos for t in termos_glossario(x)))
+        if not termos:
+            if textos:
+                msgs.append("Glossário da pasta sem nenhum termo preenchido: não vai anexo.")
+            continue
+        corpo = ["# Glossário", "",
+                 "Termo certo de cada palavra que a transcrição costuma errar. Use o termo certo nos textos que você "
+                 "escreve; o trecho citado continua como está na fala.", "",
+                 CABECALHO_GLOSSARIO, "|---|---|---|"] + [trocar(t, regras, Counter()) for t in termos]
+        destino.write_text("\n".join(corpo) + "\n", encoding="utf-8")
+        msgs.append(f"Glossário da pasta: {len(termos)} termo(s) anonimizado(s) e anexado(s) nas etapas.")
+    return msgs
+
+
 def anonimizar(pasta: Path):
     saida, priv = pasta / "saida", pasta / "privado"
     priv.mkdir(exist_ok=True)
@@ -249,7 +306,7 @@ def anonimizar(pasta: Path):
     sobras = sorted({p for n in papeis if not pb.eh_compartilhado(n)
                      for p in n.split() if len(p) >= 3 and padrao(p).search(texto_final)}
                     | {t for t, _ in termos if padrao(t).search(texto_final)})
-    return nome, mantidos, removidos, contagem, sobras
+    return nome, mantidos, removidos, contagem, sobras, anexos_anonimizados(pasta, regras)
 
 
 def restaurar(pasta: Path, arq: Path):
@@ -280,13 +337,15 @@ def main():
     if a.restaurar:
         print(f"OK: {restaurar(pasta, Path(a.restaurar).resolve())}")
         return
-    nome, mantidos, removidos, contagem, sobras = anonimizar(pasta)
+    nome, mantidos, removidos, contagem, sobras, anexos = anonimizar(pasta)
     trocas = ", ".join(f"{k} ({v}x)" for k, v in contagem.most_common()) or "nenhuma"
     print(f"OK: transcrição anonimizada ({mantidos} falas vão para a IA, {removidos} de ruído ficaram de fora). Reunião: {nome}")
     print(f"Trocas no texto: {trocas}")
     if sobras:
         print(f"AVISO: ainda aparece(m) na transcrição: {', '.join(sobras)}. Confira (pode ser palavra comum, "
               "ex.: sobrenome 'Rocha'); se for nome, inclua no sigilosos.txt e rode de novo.")
+    for m in anexos:
+        print(m)
 
 
 if __name__ == "__main__":

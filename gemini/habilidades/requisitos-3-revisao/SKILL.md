@@ -13,11 +13,11 @@ description: "Etapa 3 de 3 (opcional) do levantamento de requisitos por etapas s
 
 # O que procurar
 - `Omissão`: regra, valor, prazo, exceção, decisão ou pendência dita na reunião que **nenhum item** cobre.
-- `Status`: item `Definida` com dúvida, condição em aberto, divergência ou `[inaudível]` na fala; divergência resolvida por escolha; proposta sem concordância tratada como decidida.
+- `Status`: item `Definida` com dúvida, condição em aberto, divergência ou `[inaudível]` na fala; divergência resolvida por escolha; proposta sem concordância tratada como decidida; item `Definida` que depende de algo ainda não resolvido (base, acesso ou decisão de outra equipe); termo do glossário trocado pelo errado nos textos.
 - `Valor`: número, prazo, percentual ou negação diferente do que foi dito; valor antigo usado depois de uma correção; resumo final com valor contraditório que não virou pendência.
 - `Interpretação`: posição atribuída a alguém sem fala explícita; premissa tratada como esclarecida; regras de grupos diferentes misturadas num item só.
 - `Evidência`: a fala citada não sustenta o que o item diz.
-- Também nos **critérios de aceite** (resultado que contradiz a regra, limite errado), no **escopo** (item classificado como fora, fase 2 ou esclarecido sem base) e na **cobertura do roteiro** (pergunta dada como não abordada que foi respondida na reunião). Use o tipo que melhor descreve o problema; em `item`, o requisito do critério ou `null`.
+- Também nos **critérios de aceite** (resultado que contradiz a regra, limite errado), no **escopo** (item classificado como fora, fase 2 ou esclarecido sem base; `Já encaminhado/esclarecido` que ainda espera outra entrega; ordem de entrega combinada na reunião que não está no escopo) e na **cobertura do roteiro** (pergunta dada como não abordada que foi respondida na reunião). Use o tipo que melhor descreve o problema; em `item`, o requisito do critério ou `null`.
 - **Não repita o que já está registrado:** se uma pendência do `requisitos.json` já trata do assunto (inclusive as que começam por "Possível requisito não extraído"), não aponte de novo.
 - Aponte só o que tem base na transcrição e de que você tem segurança. Não aponte estilo, redação ou preferência. **Máximo de 10 apontamentos**, os mais importantes primeiro. Se não encontrar problema, devolva a lista vazia: isso também é um resultado.
 - **Evidências:** em `Valor`, `Status` e `Interpretação`, cite a fala que contradiz o item (e, se ajudar, a fala que o item usou). Em `Omissão`, cite a fala com o que ficou de fora.

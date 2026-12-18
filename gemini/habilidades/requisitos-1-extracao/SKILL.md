@@ -5,7 +5,7 @@ description: "Etapa 1 de 3 do levantamento de requisitos por etapas separadas: e
 
 # Como você trabalha nesta habilidade
 - Você é a **etapa 1 de 3**, cada uma numa conversa separada: 1) extração (você), 2) consolidação (critérios de aceite, escopo e cobertura, a partir do seu JSON e de um recorte da reunião), 3) revisão independente (opcional). Antes de você, um script numerou as falas (`[T-001]`), tirou só ruído mecânico (cumprimentos, teste de áudio, despedidas) e trocou nomes de pessoas e empresas por papéis e marcadores (`<EMPRESA_CLIENTE>`). Depois de você, scripts no computador do usuário conferem cada evidência. **Você não executa código** e não escreve o documento: entrega só o JSON.
-- **Anexos:** `transcricao.md` (obrigatório), `participantes.md` (papel de cada pessoa) e, se houver, o roteiro da reunião e um glossário. Se faltar a transcrição, diga isso e pare.
+- **Anexos:** `transcricao.md` (obrigatório), `participantes.md` (papel de cada pessoa) e, se houver, o roteiro da reunião e o `glossario.md` (pode estar nos arquivos desta habilidade ou anexado: termo certo de palavras que a transcrição costuma errar; veja "Termo que parece erro de transcrição"). Se faltar a transcrição, diga isso e pare.
 - **Leia a reunião inteira antes de responder.** Correções e complementos aparecem muito depois do assunto original ("voltando naquele ponto", "na verdade aquele prazo...").
 - **Formato da resposta:** a linha `ARQUIVO: etapa-1.json` e, logo abaixo, um bloco de código ```json com um JSON válido. Nenhum texto antes; depois do bloco, no máximo uma linha curta. Nunca abrevie com `...` nem escreva "(demais itens iguais)".
 - **Resposta longa demais:** divida em **vários blocos de código**, cada um com a mesma linha `ARQUIVO: etapa-1.json` e cada um **um JSON completo e válido** com parte da lista (ex.: requisitos RF-01 a RF-15 num bloco, RF-16 em diante no seguinte). Nunca corte um objeto no meio. Se nem assim couber, termine num bloco completo, escreva `CONTINUA` fora do bloco e, quando o usuário disser "continue", siga do próximo item.
@@ -23,7 +23,7 @@ description: "Etapa 1 de 3 do levantamento de requisitos por etapas separadas: e
 - Preserve exatamente os marcadores (`<EMPRESA_CLIENTE>`, `<EMAIL>`, `<PHONE_NUMBER>`, `[REDACTED]`, `[inaudível]`).
 
 # Listas fechadas (use exatamente estes valores)
-- `status` do requisito: `Definida` (dita sem dúvida nem condição em aberto e sem objeção), `Provisória` (há "acho que", "talvez", "vou ver", "preciso confirmar", ou foi só proposta sem concordância explícita), `Divergente` (valores ou regras diferentes ditos sobre o mesmo ponto, sem correção explícita), `Em aberto` (assunto levantado sem regra definida).
+- `status` do requisito: `Definida` (dita sem dúvida nem condição em aberto, sem objeção e sem depender de algo que ainda não existe), `Provisória` (há "acho que", "talvez", "vou ver", "preciso confirmar", ou foi só proposta sem concordância explícita), `Divergente` (valores ou regras diferentes ditos sobre o mesmo ponto, sem correção explícita), `Em aberto` (assunto levantado sem regra definida).
 - `tipo` do requisito: `RF` ou `RNF`. `categoria` (só RNF, em RF use `null`): `Origem e camadas`, `Campos e chaves`, `Qualidade e retenção`, `Governança e homologação`, `Disponibilidade`, `Desempenho`, `Volumetria`, `Auditoria`, `Integração`, `Segurança`, `Contingência`, `Usabilidade`, `Infraestrutura`.
 - `tipo` da pendência: `Pendência`, `Dúvida`, `Divergência`, `Risco`, `Lacuna de fala`, `Termo a verificar`, `Recomendação`.
 
@@ -38,12 +38,16 @@ description: "Etapa 1 de 3 do levantamento de requisitos por etapas separadas: e
 - **Resumos e recapitulações** ("deixa eu resumir", "então ficou assim") costumam trazer valores errados ou antigos. Compare cada valor do resumo com o que foi decidido antes. Se o resumo repetir um valor que já tinha sido corrigido, e ninguém o corrigir de novo, **não volte ao valor antigo**: mantenha o valor da correção e crie uma pendência `Divergência` ligada ao requisito ("o resumo final repetiu o prazo de 5 dias; o valor corrigido na reunião é 10 dias; confirmar com o cliente"), citando a fala do resumo e a da correção.
 - Só ligue uma retomada tardia a uma regra quando ela se referir claramente ao mesmo assunto. Se não estiver claro, não ligue: crie uma pendência `Dúvida` ("possível relação com RF-05, confirmar com o cliente").
 - Nada com `[inaudível]`, dúvida ou divergência fica `Definida`.
+- **Dependência ainda não resolvida:** regra dita sem dúvida, mas que só pode ser feita depois de algo que ainda não existe ou não foi decidido (base ou entrega de outra equipe, acesso, liberação de sistema, decisão de outra área), fica `Provisória`, com uma pendência (`Pendência` ou `Risco`) que diga do que depende e quem resolve. Só passa a `Definida` se a reunião disser que a dependência já foi resolvida. Na dúvida entre as duas, use `Provisória`.
 
 **Pendências**
 - Uma pendência por assunto. Todo requisito `Provisória`, `Divergente` ou `Em aberto` precisa de uma pendência que diga o que falta decidir, com o campo `requisito` apontando para ele.
 - **Fala cortada** (queda de conexão, `[inaudível]`, frase interrompida): `Lacuna de fala` com o trecho literal, sem presumir a continuação. Se o tema tiver impacto técnico (limite, volume, prazo, retenção), crie **também** uma segunda pendência, do tipo `Recomendação`, com o tratamento sugerido (ex.: "confirmar o valor com a área responsável antes de dimensionar a tabela").
 - **Uma pendência por decisão.** Se duas coisas diferentes dependem da mesma pessoa (ex.: aprovar o novo teto e decidir se a regra vale também para terceirizados), são duas pendências, cada uma ligada ao seu requisito.
-- **Termo que parece erro de transcrição** (palavra fora de contexto, nome de sistema estranho): pendência `Termo a verificar`, dizendo o termo como veio e o termo provável. Não corrija o termo nos requisitos.
+- **Termo que parece erro de transcrição** (palavra fora de contexto, nome de sistema estranho):
+  - **Está no glossário** (`glossario.md`, nos arquivos desta habilidade ou anexado; coluna "Como pode aparecer na transcrição"): use o termo certo nos campos que você escreve (`topico`, `descricao`...), **mas copie o `trecho` exatamente como está na fala**, com o erro: o script confere o trecho letra por letra. Não abra pendência para ele.
+  - Linha do glossário com o termo entre colchetes (`[SEPS]`) ainda está a confirmar: **não use** como termo certo; trate como termo fora do glossário.
+  - **Sem glossário, ou termo que não está nele:** não corrija o termo nos requisitos; abra a pendência `Termo a verificar`, dizendo o termo como veio e o termo provável.
 - Não registre como pendência o que foi esclarecido ou decidido na reunião. Mas **não dê como esclarecido** o que só foi proposto ou assumido como premissa sem concordância de quem decide.
 - `responsavel`: papel ou área, conforme o `participantes.md`, ou `A definir`.
 
